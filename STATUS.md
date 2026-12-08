@@ -2,11 +2,11 @@
 attention: Active
 state: Live
 form: Website
-updated: 2026-11-20
+updated: 2026-12-08
 live_url: https://fit-logs.vercel.app
 ---
 
-**Last updated:** 2026-11-20
+**Last updated:** 2026-12-08
 
 ## Where it stands
 
@@ -24,6 +24,11 @@ live_url: https://fit-logs.vercel.app
 The dated build diary ("Where I left off", July to 2026-10-27) and the Activity log were moved word for word to [`_docs/STATUS-HISTORY-through-2026-10.md`](./_docs/STATUS-HISTORY-through-2026-10.md) on 2026-11-20. Look there for "why did we do X in September". Decisions stay below.
 
 ## Decisions
+
+### 2026-12-08 — Four phone bugs fixed on branch `fix/four-bugs-1208`
+**What:** At Tim's ask: (1) a day with no date record and no weekday record no longer stops the day from loading (`hasOwn` on a missing record threw); the crash screen is now readable with a Reload button. Tim's "tapped Leg Curl and the screen went dark" did not reproduce with the sample data in WebKit or Chrome. (2) Taps inside an open activity card (Both, Add Set, a set chip) no longer bubble to the header and close it; the end-of-close "nudge" was an 8px margin collapsing out of the card the instant its padding hit 0, now padding plus an animated card margin with the same gaps. (3) The day-sheet split tab's plate is the button itself (no `scale(0.85)` artwork) and `FitLabel` shows "Mobility Day Activities", then "Mobility Day", then the name with an ellipsis, whichever fits. (4) Past days read their split again: since 2026-10-07 a past day read only the legacy `__split_<date>` note, written only when a split was set on an already-past day, so splits picked on the day and days that followed the weekday plan vanished at midnight. The data was still on the date records. Order now: the date's own record, an older split routine it points at, the legacy note, then the weekday plan back to when that weekday was set (`setOn`, or 2026-11-23 when Tim set them all by hand). Changing a weekday first writes the old split onto past dates that were showing it; renaming a split carries to weekday and date records.
+**Why:** Tim, 2026-12-08: "The splits are getting lost!! … PLEASE FIX THIS NOW!", "fix it ONCE AND FOR ALL!!!", and he hates the close nudge.
+**How to apply:** Checks in `tests/headless/` (README there); each failed on `main` `8fe84e5` and passes on the branch, WebKit and Chrome, at 320-430px. Never read a past day's split from the legacy note alone. Never draw a control's plate smaller than its label. Never put a collapsible margin on the last child of an animated card.
 
 ### 2026-11-29 — STATUS trimmed under the 40 KB limit
 **What:** At Tim's ask, this file went from 146 KB to 34 KB. Older Decisions moved word for word to `_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md`, with pointers left here. Open work was not touched.
@@ -120,6 +125,11 @@ The dated build diary ("Where I left off", July to 2026-10-27) and the Activity 
 
 ### Older decisions
 Entries from 2026-09-29 to 2026-10-08 moved word for word to [`_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md`](_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md) on 2026-11-29 (STATUS size limit). They still hold unless an entry here replaces them.
+
+## Open
+
+- **Fixes for Tim's four 2026-12-08 bugs** are on branch `fix/four-bugs-1208` (Vercel preview). Merge to `main` on Tim's yes after he checks it on his phone. Splits that were "lost" come back on their own once it is live; nothing on the phone needs re-entering.
+- **"Leg Curl turned the screen dark"** (2026-12-08) did not reproduce with the sample data. Needs from Tim: where he tapped it (daily screen card, day sheet list, or search) and on which date, or a CSV backup from his phone to replay.
 
 ## Front Burner
 

@@ -1104,7 +1104,7 @@
 
         /* Exercise List */
         .exercise-group {
-            margin-bottom: 12px;
+            margin-bottom: 4px;
             position: relative;
         }
 
@@ -1193,8 +1193,13 @@
         .day-detail-tab { min-width: 0; padding: 0 14px; font-size: 13px; white-space: nowrap; text-transform: capitalize; justify-content: center; }
         .day-detail-split { gap: 6px; min-width: 76px; padding: 0 14px; white-space: nowrap; }
         .day-detail-split > svg:not(.auto-squircle-svg) { flex: none; width: 15.3px; height: 15.3px; }
-        /* Scale only visible plates/artwork; preserve the 44px touch targets. */
-        .day-detail-actions .day-detail-tab > .auto-squircle-svg { transform: scale(0.85); transform-origin: center; }
+        /* The plate is the button itself (no scaled-down artwork): a plate drawn at 85% sat
+           inside a label wider than it ("Mobility Day Activities", Tim 2026-12-08). The button
+           is 38px tall; ::before extends the tap area back to 44px. The label never spills:
+           FitLabel picks the longest wording that fits, then ellipsis as a last resort. */
+        .day-detail-actions .day-detail-tab { position: relative; height: 38px; min-height: 38px; }
+        .day-detail-actions .day-detail-tab::before { content: ''; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; }
+        .day-detail-tab-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
         .day-detail-actions .day-detail-help { width: 44px !important; height: 44px !important; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0 !important; background: transparent !important; color: var(--accent-soft) !important; }
         .day-detail-help svg { flex: none; width: 34.51px; height: 34.51px; }
         .day-activity-row { cursor: default; }
@@ -1426,10 +1431,14 @@
         }
 
         /* Collapsible Exercise */
+        /* Padding, not margin: a child margin collapsed out of the card the instant the
+           close animation reached 0px padding, and the next card jumped 8px at the very
+           end (Tim, 2026-12-08: "a final nudge"). The card's own margin (4px closed,
+           12px open) is animated by ActivityMotionCard, so the gaps match the old ones. */
         .exercise-collapsible {
             cursor: pointer;
             user-select: none;
-            margin-bottom: 8px;
+            padding-bottom: 8px;
         }
 
         .exercise-toggle-header {
@@ -5565,6 +5574,7 @@ const EditCategoriesModal = ({
         await dbOps.dayNotes.set(note.date, newName);
       }
     }
+    await safeDb(() => renameSplitInAssignments(renamingCat, newName), 'rename split on days');
     for (const routine of await dbOps.routines.getAll()) {
       if (routine.mode === 'split' && routine.splitName?.toLowerCase() === renamingCat.toLowerCase()) await safeDb(() => dbOps.routines.put({ ...routine, splitName: newName.toLowerCase() }), 'rename routine split');
     }
@@ -11584,7 +11594,9 @@ const validRoutine = (routine, categories) => routine && (routine.mode === 'rest
 // A date has two independent things: its split (a label such as Push or Rest, from the date's
 // own record or the weekday default) and an optional started routine (a checklist the user
 // chose to run). They live on one dayRoutines record: { date, routineId, split }.
-const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+// Safe on a missing record: a today/future date with no date record and no weekday record
+// threw here and stopped the day from loading (found 2026-12-08).
+const hasOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 const resolveSplitDate = async (date, categories) => {
   const rec = await dbOps.dayRoutines.get(date);
   const stored = rec?.routineId ? await dbOps.routines.get(rec.routineId) : null;
@@ -11604,6 +11616,70 @@ const resolveStartedRoutine = async date => {
   if (!rec && date >= getTodayString()) id = (await dbOps.week.get(parseLocalDate(date).getDay()))?.routineId;
   const routine = id ? await dbOps.routines.get(id) : null;
   return routine && routine.mode === 'lineup' ? routine : null;
+};
+// ---- Past days keep their split (Tim, 2026-12-08: "The splits are getting lost!!") ----
+// From 2026-10-07 a past day's split was read ONLY from the old `__split_<date>` note, and that
+// note was written only when a split was set on a day already in the past. A split picked on
+// the day itself lives on the date's dayRoutines record, and a day that followed the weekday
+// plan has no record at all, so both vanished at midnight. The data was never deleted; it
+// just wasn't read. Order for a past day: its own record, an older split routine it points
+// at, the legacy note, then the weekday plan (only back to when that weekday was set).
+// Tim set every weekday split by hand on 2026-11-23; weekday records written since today
+// carry their own `setOn` date.
+const WEEK_PLAN_SINCE = '2026-11-23';
+const splitText = split => split === REST_SPLIT ? 'Rest' : (split || '');
+const weekRecordSplit = async w => {
+  if (!w) return null;
+  if (w.split) return w.split;
+  if (!w.routineId) return null;
+  const r = await dbOps.routines.get(w.routineId);
+  if (r?.mode === 'rest') return REST_SPLIT;
+  return r?.mode === 'split' ? String(r.splitName || '').toLowerCase() || null : null;
+};
+const weekdaySplitFor = async date => {
+  const w = await dbOps.week.get(parseLocalDate(date).getDay());
+  if (!w || date < (w.setOn || WEEK_PLAN_SINCE)) return null;
+  return weekRecordSplit(w);
+};
+// A date's own split, or undefined when the date has none of its own (null = chose None).
+const ownPastSplit = async date => {
+  const rec = await dbOps.dayRoutines.get(date);
+  if (hasOwn(rec, 'split')) return rec.split || null;
+  if (rec?.routineId) {
+    const r = await dbOps.routines.get(rec.routineId);
+    if (r?.mode === 'rest') return REST_SPLIT;
+    if (r?.mode === 'split') return String(r.splitName || '').toLowerCase() || null;
+  }
+  const legacy = await dbOps.dayNotes.get(`${SPLIT_NOTE_PREFIX}${date}`);
+  if (legacy?.note) return legacy.note === '__none__' ? null : legacy.note;
+  return undefined;
+};
+const resolvePastSplitLabel = async date => {
+  const own = await ownPastSplit(date);
+  return splitText(own !== undefined ? own : await weekdaySplitFor(date));
+};
+// Before a weekday's split changes, every past date that was showing it (nothing of its own)
+// gets it written onto its own record, so changing the plan never rewrites history. Runs only
+// from Tim's own weekday choice (saveAssignment).
+const keepPastWeekdaySplits = async dayOfWeek => {
+  const w = await dbOps.week.get(dayOfWeek);
+  const old = await weekRecordSplit(w);
+  if (!old) return;
+  const today = getTodayString();
+  let d = parseLocalDate(w.setOn || WEEK_PLAN_SINCE);
+  while (d.getDay() !== dayOfWeek) d.setDate(d.getDate() + 1);
+  for (; formatLocalDateKey(d) < today; d.setDate(d.getDate() + 7)) {
+    const key = formatLocalDateKey(d);
+    if ((await ownPastSplit(key)) === undefined) await mergeDayRoutine(key, { split: old });
+  }
+};
+const formatLocalDateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Renaming a split carries the new name onto weekday and date records, not only notes and
+// routines; otherwise every day on the old name lost its split.
+const renameSplitInAssignments = async (oldName, newName) => {
+  const from = String(oldName).toLowerCase(), to = String(newName).toLowerCase();
+  for (const w of await dbOps.week.getAll()) if (String(w.split || '').toLowerCase() === from) await idbRun('week', 'readwrite', store => store.put({ ...w, split: to }), () => undefined);
+  for (const r of await dbOps.dayRoutines.getAll()) if (String(r.split || '').toLowerCase() === from) await idbRun('dayRoutines', 'readwrite', store => store.put({ ...r, split: to }), () => undefined);
 };
 const mergeDayRoutine = async (date, patch) => {
   const current = (await dbOps.dayRoutines.get(date)) || { date, routineId: null };
@@ -11625,9 +11701,14 @@ const assignmentRoutine = (assignment, stored) => {
   if (assignment?.split) return { id: null, name: assignment.split, mode: 'split', splitName: assignment.split, virtual: true };
   return null;
 };
-const saveAssignment = (target, key, assignment) => target === 'week'
-  ? dbOps.week.set(key, assignment.routineId, assignment.split)
-  : dbOps.dayRoutines.set(key, assignment.routineId, assignment.split);
+const saveAssignment = async (target, key, assignment) => {
+  if (target !== 'week') return dbOps.dayRoutines.set(key, assignment.routineId, assignment.split);
+  await keepPastWeekdaySplits(key);
+  return idbRun('week', 'readwrite', store => store.put({
+    dayOfWeek: key, routineId: assignment.routineId || null,
+    ...(assignment.split ? { split: assignment.split } : {}), setOn: getTodayString()
+  }), () => undefined);
+};
 // Routines left over from the old automatic migration: hidden, flagged `auto`, or id'd rt_mig_.
 const isAutoRoutine = routine => !!routine && (routine.auto === true || String(routine.id).indexOf('rt_mig_') === 0);
 // One-time cleanup (Settings → Data, only shown while leftovers exist). Weekdays and dates
@@ -13011,6 +13092,38 @@ const DayActivityList = ({ activities, splitLabel, allHistory, unit, onSelect })
   key: activity.id, activity, index, allHistory, unit, onSelect
 })));
 
+// Wordings for the day sheet's split tab, longest first.
+const splitTabLabels = label => {
+  const name = String(label || '').replace(/\b\w/g, c => c.toUpperCase());
+  return [`${name} Day Activities`, `${name} Day`, name];
+};
+// Shows the longest wording that fits its own box, measured with the box's real font;
+// re-measures when the box resizes or fonts load. The last wording is cut with an
+// ellipsis by CSS if even that is too wide. Text never runs past its plate.
+const FitLabel = ({ options, className }) => {
+  const ref = useRef(null);
+  const [index, setIndex] = useState(0);
+  const key = options.join('|');
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ctx = document.createElement('canvas').getContext('2d');
+    const measure = () => {
+      const width = el.clientWidth;
+      if (!width) return;
+      const style = getComputedStyle(el);
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const fits = options.findIndex(text => ctx.measureText(text).width <= width - 1);
+      setIndex(fits === -1 ? options.length - 1 : fits);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    document.fonts?.ready?.then(measure).catch(() => {});
+    return () => observer?.disconnect();
+  }, [key]);
+  return React.createElement('span', { ref, className, title: options[0] }, options[index]);
+};
 const DayDetailModal = ({
   date,
   onClose,
@@ -13245,7 +13358,7 @@ const DayDetailModal = ({
     className: 'day-detail-control day-detail-tab' + (activeTab === 'activities' ? ' is-active' : ''),
     "aria-pressed": activeTab === 'activities',
     onClick: () => setActiveTab('activities')
-  }, dayLabel, " Day Activities"), dayLabel && /*#__PURE__*/React.createElement("button", {
+  }, React.createElement(FitLabel, { className: 'day-detail-tab-label', options: splitTabLabels(dayLabel) })), dayLabel && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: 'day-detail-control day-detail-tab day-detail-split' + (activeTab === 'split' ? ' is-active' : ''),
     "data-tour": "splits",
@@ -15736,7 +15849,7 @@ const ActivityMotionCard = ({ open, firstLogHint, children, ...props }) => {
       return Object.fromEntries(keys.map(key => [key, style[key]]));
     };
     const visibleHeight = panel.getBoundingClientRect().height;
-    const cardFrom = properties(card, ['paddingTop','paddingBottom','paddingLeft','paddingRight','backgroundColor']);
+    const cardFrom = properties(card, ['paddingTop','paddingBottom','paddingLeft','paddingRight','marginBottom','backgroundColor']);
     const detailFrom = properties(detail, ['opacity','transform']);
     const interrupted = record.animations.some(animation => animation.playState === 'running' || animation.playState === 'pending');
     Object.assign(card.style, cardFrom); Object.assign(detail.style, detailFrom);
@@ -15750,7 +15863,7 @@ const ActivityMotionCard = ({ open, firstLogHint, children, ...props }) => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration = reduced ? 0 : interrupted ? ACTIVITY_MOTION.duration * Math.min(1, Math.max(.2, Math.abs((open ? natural : 0) - visibleHeight) / Math.max(1, natural))) : ACTIVITY_MOTION.duration;
     const lead = reduced || interrupted ? 0 : ACTIVITY_MOTION.lead;
-    const cardTo = { paddingTop: open ? '8px' : '0px', paddingBottom: open ? '8px' : '0px', paddingLeft: open ? '8px' : '0px', paddingRight: open ? '8px' : '0px', backgroundColor: open ? 'color-mix(in srgb, var(--accent) 7%, transparent)' : 'rgba(0, 0, 0, 0)' };
+    const cardTo = { paddingTop: open ? '8px' : '0px', paddingBottom: open ? '8px' : '0px', paddingLeft: open ? '8px' : '0px', paddingRight: open ? '8px' : '0px', marginBottom: open ? '12px' : '4px', backgroundColor: open ? 'color-mix(in srgb, var(--accent) 7%, transparent)' : 'rgba(0, 0, 0, 0)' };
     const detailTo = { opacity: open ? '1' : '0', transform: `translateY(${open ? 0 : -ACTIVITY_MOTION.travel}px)` };
     const commit = () => {
       if (record.version !== version || desiredRef.current !== open) return;
@@ -16002,8 +16115,7 @@ function App() {
       const routine = await resolveSplitDate(currentDate, categories);
       setActiveRoutine(await resolveStartedRoutine(currentDate));
       if (currentDate < getTodayString()) {
-        const legacy = await dbOps.dayNotes.get(`__split_${currentDate}`);
-        setDayLabel(legacy?.note && legacy.note !== '__none__' ? legacy.note : '');
+        setDayLabel(await resolvePastSplitLabel(currentDate));
       } else setDayLabel(routine ? routine.mode === 'rest' ? 'Rest' : routine.splitName : '');
     } catch (err) {
       console.error('DB load day failed:', err);
@@ -17432,12 +17544,17 @@ function App() {
           event.currentTarget._setLongPressFired = false;
           return;
         }
-        if (isExpanded) handleEditSet(set);
+        // Editing a set on an open card keeps the card open.
+        if (isExpanded) { event.stopPropagation(); handleEditSet(set); }
       }
     }, /*#__PURE__*/React.createElement("div", {
       className: "set-box-content"
     }, formatSetBox(set, visibleSets[idx - 1], unit)))))), /*#__PURE__*/React.createElement("div", {
       className: `exercise-expanded-content${isExpanded ? ' is-open' : ''}${isClosing ? ' is-closing' : ''}`,
+      // Taps on the open card's own controls (Both, Add Set, notes, vibe) belong to
+      // those controls. Without this they bubbled to the header toggle and closed the
+      // card (Tim, 2026-12-08: "the activity shouldn't close when you hit Both").
+      onClick: event => event.stopPropagation()
     }, /*#__PURE__*/React.createElement("div", {
       className: "exercise-expanded-content__clip"
     }, (isExpanded || isClosing) && (() => {
@@ -18619,13 +18736,20 @@ class ErrorBoundary extends React.Component {
   }
   render() {
     if (this.state.error) {
+      // Readable, with a way out: never a dead screen (2026-12-08). The message and
+      // stack stay below so a screenshot tells us what broke.
       return React.createElement('div', {
         style: {
-          color: 'red',
-          padding: '20px',
+          color: 'var(--text-body)',
+          padding: '24px 20px',
           fontSize: '14px'
         }
-      }, React.createElement('h2', null, 'App Error'), React.createElement('pre', {
+      }, React.createElement('h2', { style: { color: 'var(--text-bright)', marginBottom: '8px' } }, 'Something broke on this screen'),
+      React.createElement('p', { style: { marginBottom: '16px' } }, 'Your log is safe. Reload to get back to it, and send Claude a screenshot of this page.'),
+      React.createElement('button', {
+        type: 'button', className: 'btn', style: { minHeight: '44px', padding: '0 20px', marginBottom: '20px' },
+        onClick: () => window.location.reload()
+      }, 'Reload the app'), React.createElement('pre', {
         style: {
           whiteSpace: 'pre-wrap'
         }
