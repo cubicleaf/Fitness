@@ -25,7 +25,12 @@ The dated build diary ("Where I left off", July to 2026-10-27) and the Activity 
 
 ## Decisions
 
-### 2026-12-09 — The weight screen shows how a set is loaded, and a bar's total can be typed (branch `weight-mode-toggle`, not merged)
+### 2026-12-09 — Log screen leads with a gold "Log a set" and offers History / Notes / Edit; distance is a keypad (merged to `main` at Tim's go-ahead)
+**What:** Tim picked option B and keypad A from the 12-09 mockups. (1) Tapping an activity in Add Activity already opened its log screen; that screen now leads with one gold "Log a set" button (plus mark, and "Last · 65 lbs × 13 reps · Nov 7" under it), then History · Notes · Edit, then the lock-weight / lock-reps / Both row. Edit works for an activity with no card that day and logs nothing; "Delete all sets for today" is hidden there. Closing History / Notes / Edit returns to the log screen; an Edit action goes to its own screen. The old separate "Open Notes" button for no-measure activities became the Notes link. (2) The distance drag ruler is gone: a keypad where digits fill from the right with two decimals (3, 1, 0 reads 3.10), Clear, backspace, the mi/km switch, and a gold "Same as last" when there is one.
+**Why:** Tim, 2026-12-09: the user has to be able to edit an activity without creating a set to reach it from the daily view; he wanted the gold button more compelling; "the drag UI for the miles sucks".
+**How to apply:** Check `tests/headless/log-screen-and-distance.cjs` (fails on `main` before this, passes after, WebKit and Chrome). Edits reached from the log screen build their target from the database, not from the day's cards (`onAction` fallback in App). Don't bring back a drag control for distance.
+
+### 2026-12-09 — The weight screen shows how a set is loaded, and a bar's total can be typed (merged to `main` at Tim's go-ahead)
 **What:** At Tim's ask ("fix the multi exercises like skull crushers… input the total weight manually… toggle between them in a very easy manner… from the very initial screen"): the hidden "Fixed weight ⌄" dropdown is gone. The weight screen now shows a three-way toggle, Total · Bar + plates · Per hand. In Bar + plates mode the bar choice (45 bar, EZ 20, Other bar with its weight field) sits right under it, and the "= N lbs total" line is a field: typing 70 on a 45 bar sets 12.5 per side. Switching from Bar + plates to Total carries the whole weight over, so a 70 lb fixed barbell from the rack is Total → 70 → ✓ and logs as plain "70 lbs". A total under the bar's own weight says to use Total. The screen still opens in whatever mode the last set used.
 **Why:** Skull crushers and similar are done with a fixed rack barbell one day and a loaded bar or dumbbells the next; the dropdown hid the switch and bar mode only took plates per side.
 **How to apply:** Check `tests/headless/weight-mode-toggle.cjs` fails on `main` and passes on the branch (WebKit and Chrome); the four 12-08 checks still pass. Buttons painted by the app's squircle painter must not transition `background-color` (a mid-transition read dropped the plate). Not yet on a phone.
@@ -96,45 +101,11 @@ The dated build diary ("Where I left off", July to 2026-10-27) and the Activity 
 
 **How to apply:** Extend `guessByName` rather than the catalog for common gym names. Never wrap set chips.
 
-### 2026-10-14 — Ship actual-library search suggestions
-
-**What:** Recent four when blank; strong saved-name matches while typing; View all retains complete search results. The approved panel covers the split row.
-
-**Why:** Tim reviewed the WDM study and authorized shipping it.
-
-**How to apply:** Use actual set-history dates for recency. Keep exact/prefix ranking above frequency, the existing local matcher and threshold 650 for suggestions. Avoid speculative names, inferred families, duplicate underlying result lists, or logging on selection. Keep query context, full-result access, mobile keyboard sizing, and independent portal cleanup.
-
-### 2026-10-14 — No rings or edge accents; narrow overflow cue
-
-**What:** Enforce Tim's permanent focus-ring and decorative edge-accent bans throughout the app; use a 10px right-edge fade only on overflowing history set strips.
-
-**Why:** Native Safari focus and several authored focus outlines remained, while a percentage fade hid valid set data too early.
-
-**How to apply:** Retain native focus and ordinary field borders; use fill or whole-control brightness as a non-ring cue. Do not add outline/ring shadows or status stripes through CSS, inline styles, SVG decorations or pseudo-elements. Supplied icon artwork and normal layout separators are separate. Keep the set-overflow measurement and full-set peek, with a fixed 10px fade at the strip's actual right boundary.
-
-### 2026-10-14 — Explicit creation action and one scrolling split row
-
-**What:** Use a filled button labeled “Create activity” and a single horizontally scrolling split rail in Add Activity.
-
-**Why:** Tim found the bare creation icons insufficiently recognizable and requested one row for the splits.
-
-**How to apply:** Preserve the existing icon pair and squircle system, 44px targets, independent horizontal scrolling, and selected-split visibility. This replaces the earlier requirement to show every split without horizontal scrolling on this screen.
-
-### 2026-10-14 — Preserve the exact daily activity motion recipe
-
-**What:** Apply Tim's recovered 700ms “Space, then contents” recipe to main daily activity cards, including 100ms staging and 6px content travel.
-
-**Why:** The selected motion never reached the app; earlier implementation and documents disagreed. Independent animation ownership also removes reversal and multi-card closing races.
-
-**How to apply:** Use `ACTIVITY_MOTION` / `ActivityMotionCard` and [`_docs/MOTION-AND-INTERACTION.md`](./_docs/MOTION-AND-INTERACTION.md). Preserve the complete timing/lifecycle contract when changing the renderer; do not substitute generic animation defaults. Verify actual browser timing and interrupted transitions. Dialog lifecycle work remains separate.
-
 ### Older decisions
-Entries from 2026-09-29 to 2026-10-08 moved word for word to [`_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md`](_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md) on 2026-11-29 (STATUS size limit). They still hold unless an entry here replaces them.
+Entries from 2026-09-29 to 2026-10-08 moved word for word to [`_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md`](_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md) on 2026-11-29, and the four 2026-10-14 entries (search suggestions, no rings or edge accents, Create activity button and one split row, daily card motion recipe) to [`_docs/status-archive/DECISIONS-2026-10-14.md`](_docs/status-archive/DECISIONS-2026-10-14.md) on 2026-12-09 (STATUS size limit). They still hold unless an entry here replaces them.
 
 ## Open
 
-- **Edit an activity without logging a set first** (Tim, 2026-12-09). Mockups shown in chat 2026-12-09: A pencil on each Add Activity row, B a small activity sheet (Log a set, then History / Notes / Edit), C long-press menu. Waiting on Tim's pick; Claude suggested B.
-- **Better miles entry than the drag ruler** (Tim, 2026-12-09: "the drag UI for the miles sucks"). Working mockups shown in chat 2026-12-09: A keypad with the decimal filled in, B miles and tenths wheels, C "same as last" plus ±0.1/±1 and 5K/10K chips, D a ruler that speeds up and coasts. Waiting on Tim's pick.
 - **"Leg Curl turned the screen dark"** (2026-12-08) did not reproduce with the sample data. Needs from Tim: where he tapped it (daily screen card, day sheet list, or search) and on which date, or a CSV backup from his phone to replay.
 
 ## Front Burner

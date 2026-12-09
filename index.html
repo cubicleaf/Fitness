@@ -1877,6 +1877,27 @@
         }
 
         .weight-equipment-row { align-items: center; gap: 8px; margin-bottom: 12px; }
+        /* 2026-12-09: the log screen leads with one gold "Log a set" carrying last time,
+           then History / Notes / Edit so an activity can be edited without logging. */
+        .log-set-hero {
+            display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; margin: 0 0 10px; padding: 10px 18px;
+            border: 0; border-radius: 18px; background: var(--gold); color: #2a1408;
+            font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none;
+        }
+        .log-set-hero:active { transform: scale(0.98); }
+        .log-set-hero:focus-visible { outline: none; filter: brightness(1.1); }
+        .log-set-hero-plus { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #2a1408; color: var(--gold); }
+        .log-set-hero-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .log-set-hero-text strong { font-size: 18px; font-weight: 800; line-height: 1.15; }
+        .log-set-hero-text small { font-size: 12px; font-weight: 600; line-height: 1.3; color: #5a3410; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .log-screen-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+        .log-screen-link {
+            min-height: 44px; padding: 0 6px; border: 0; border-radius: 12px;
+            background: color-mix(in srgb, var(--accent) 16%, var(--bg-page)); color: var(--accent-soft);
+            font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-appearance: none;
+        }
+        .log-screen-link:active { transform: scale(0.97); }
+        .log-screen-link:focus-visible { outline: none; filter: brightness(1.22); }
         /* 2026-12-09: the loading choice is a visible three-way toggle (fill marks the pick; no rings or edge marks). */
         .weight-mode-toggle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, var(--bg-page)); }
         .weight-mode-option, .weight-bar-kind {
@@ -3005,22 +3026,19 @@
         .activity-search-view-all { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; background: none; color: var(--accent-soft); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
         .activity-search-empty { padding: 10px 12px; color: var(--text-faint); font-size: 13px; }
 
-        /* Approved WDM distance ruler: immediate scrubbing, vertical scroll retained. */
-        .distance-drag { margin-bottom:14px; padding:14px 0 8px; border-radius:18px; background:color-mix(in srgb,var(--accent) 12%,var(--bg-page)); }
-        .distance-value-row { display:flex; align-items:center; gap:8px; padding:0 14px; }
-        .distance-value-row label { flex:1; color:var(--accent-soft); font-size:13px; font-weight:600; }
-        .distance-value-row input { width:112px; min-width:0; min-height:44px; border:0; background:transparent; color:var(--text-body); font-family:inherit; font-weight:600; line-height:1.2; font-size:28px; text-align:right; font-variant-numeric:tabular-nums; padding:0 4px; border-radius:8px; }
-        .distance-value-row input:focus { background:color-mix(in srgb,var(--accent) 35%,var(--bg-page)); }
-        .distance-unit, .distance-last { border:0; background:transparent; color:var(--accent-soft); min-height:44px; padding:0 8px; cursor:pointer; }
-        .distance-unit { min-width:44px; font-weight:650; }
-        .distance-ruler { height:90px; position:relative; overflow:hidden; touch-action:pan-y; cursor:ew-resize; user-select:none; -webkit-user-select:none; }
-        .distance-ruler svg { display:block; width:100%; height:82px; pointer-events:none; }
-        .distance-marker { position:absolute; top:0; bottom:23px; left:50%; width:2px; background:var(--accent-soft); pointer-events:none; }
-        .distance-ruler:focus-visible { background:color-mix(in srgb,var(--accent) 20%,transparent); }
-        .distance-hint { text-align:center; color:var(--text-faint); font-size:11px; padding:0 8px; }
-        .distance-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0 14px; min-height:44px; }
-        .distance-footer small { color:var(--text-faint); font-size:11px; margin-left:auto; }
-        .distance-unit:active, .distance-last:active { transform:scale(.95); transition-duration:0s; }
+        /* 2026-12-09: distance keypad (replaced the drag ruler). Digits fill from the right. */
+        .distance-pad { margin-bottom:14px; padding:12px; border-radius:18px; background:color-mix(in srgb,var(--accent) 12%,var(--bg-page)); }
+        .distance-pad-top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+        .distance-pad-label { flex:1; color:var(--accent-soft); font-size:13px; font-weight:600; }
+        .distance-pad-value { color:var(--text-bright); font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
+        .distance-pad-value.is-empty { color:var(--text-faint); }
+        .distance-pad-unit { min-width:44px; min-height:44px; padding:0 8px; border:0; border-radius:10px; background:transparent; color:var(--accent-soft); font:inherit; font-size:15px; font-weight:650; cursor:pointer; }
+        .distance-pad-last { width:100%; min-height:44px; margin:0 0 8px; border:0; border-radius:12px; background:var(--gold); color:#2a1408; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+        .distance-pad-keys { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+        .distance-pad-key { min-height:48px; border:0; border-radius:12px; background:color-mix(in srgb,var(--accent) 18%,var(--bg-page)); color:var(--text-bright); font:inherit; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; -webkit-appearance:none; }
+        .distance-pad-key.is-action { color:var(--accent-soft); font-size:15px; }
+        .distance-pad-key:active, .distance-pad-last:active, .distance-pad-unit:active { transform:scale(.96); }
+        .distance-pad-key:focus-visible, .distance-pad-last:focus-visible, .distance-pad-unit:focus-visible { outline:none; filter:brightness(1.22); }
 
 </style>
 </head>
@@ -9199,54 +9217,30 @@ const SoundSettingsModal = ({
   }, "Play Full Preview"))));
 };
 // Live port of the approved Fitness Distance Drag Lab; no inertia or fixed maximum.
-const DistanceDrag = ({ value, unit, onChange, onUnitChange, lastDistance }) => {
-  const rulerRef = useRef(null), gestureRef = useRef(null);
-  const [width, setWidth] = useState(320);
+// 2026-12-09: keypad replaces the drag ruler (Tim: "the drag UI for the miles sucks").
+// Digits fill from the right with two decimals: 3, 1, 0 reads 3.10. No decimal key to hunt for.
+const DistancePad = ({ value, unit, onChange, onUnitChange, lastDistance }) => {
+  const h = React.createElement;
   const number = Number(value) || 0;
-  const tidy = n => n > Number.MAX_SAFE_INTEGER / 100 ? n : Math.round(Math.max(0, n) * 100) / 100;
-  const set = n => { if (Number.isFinite(n)) onChange(String(tidy(n))); };
-  useEffect(() => {
-    const el = rulerRef.current;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth));
-    observer.observe(el);
-    return () => { observer.disconnect(); gestureRef.current = null; };
-  }, []);
-  const finish = e => {
-    if (gestureRef.current?.id !== e.pointerId) return;
-    gestureRef.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+  const tidy = n => Math.round(Math.max(0, n) * 100) / 100;
+  const digits = value && number > 0 ? String(Math.round(number * 100)) : '';
+  const show = n => n > 0 ? tidy(n).toFixed(2) : '';
+  const press = key => {
+    if (key === 'clear') return onChange('');
+    const next = key === 'back' ? digits.slice(0, -1) : (digits + key).replace(/^0+/, '');
+    if (next.length > 5) return;
+    onChange(show(Number(next || 0) / 100));
   };
-  const ticks = [], step = .1, pixels = 16, base = Math.floor(number / step), count = Math.ceil(width / pixels / 2) + 2;
-  for (let offset = -count; offset <= count; offset++) {
-    const n = base + offset;
-    if (n < 0 || !Number.isFinite(n)) continue;
-    const x = width / 2 + (n * step - number) / step * pixels;
-    if (x < 0 || x > width) continue;
-    const major = n % 5 === 0;
-    ticks.push(React.createElement('line', {key:'l'+offset,x1:x,y1:15,x2:x,y2:major?43:32,stroke:'var(--accent-soft)',opacity:major?.8:.35}));
-    if (major) ticks.push(React.createElement('text', {key:'t'+offset,x,y:64,textAnchor:'middle',fill:'var(--text-faint)',fontSize:11}, (n * step).toFixed(1)));
-  }
   const last = lastDistance ? tidy(lastDistance.distance * (lastDistance.distanceUnit === unit ? 1 : unit === 'km' ? 1.609344 : 1 / 1.609344)) : null;
-  return React.createElement('section', {className:'distance-drag', 'aria-label':'Distance entry'},
-    React.createElement('div', {className:'distance-value-row'},
-      React.createElement('label', {htmlFor:'distance-input'}, 'Distance'),
-      React.createElement('input', {id:'distance-input',type:'text',inputMode:'decimal',autoComplete:'off',placeholder:'Optional',value,
-        'aria-label':'Exact distance',
-        onChange:e=>{const raw=e.target.value.replace(',', '.');if (/^\d*(?:\.\d*)?$/.test(raw) && (raw === '' || raw === '.' || Number.isFinite(Number(raw)))) onChange(raw);},
-        onBlur:()=>{if(value.trim() && value !== '.') onChange(tidy(Number(value)).toFixed(2));else onChange('');},
-        onKeyDown:e=>{if(e.key==='Enter'){e.currentTarget.blur();rulerRef.current.focus();}}}),
-      React.createElement('button', {type:'button',className:'distance-unit','aria-label':'Change distance unit; currently '+unit,
-        onClick:()=>{if(value.trim() && value!=='.') set(unit==='mi'?number*1.609344:number/1.609344);onUnitChange(unit==='mi'?'km':'mi');}}, unit)),
-    React.createElement('div', {className:'distance-ruler',ref:rulerRef,role:'slider',tabIndex:0,'aria-label':'Distance; drag right to increase, left to decrease','aria-valuemin':0,'aria-valuenow':number,'aria-valuetext':number+' '+(unit==='mi'?'miles':'kilometres'),
-      onPointerDown:e=>{if(e.button!==0 || !e.isPrimary)return;gestureRef.current={id:e.pointerId,x:e.clientX,y:e.clientY,value:number,axis:null};},
-      onPointerMove:e=>{const g=gestureRef.current;if(!g || g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
-        if(!g.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;g.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(g.axis==='x')e.currentTarget.setPointerCapture(e.pointerId);}
-        if(g.axis!=='x')return;e.preventDefault();set(g.value+Math.round(dx/pixels)*step);},
-      onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:()=>{gestureRef.current=null;},
-      onKeyDown:e=>{if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.preventDefault();set(e.key==='Home'?0:number+(e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1)*(e.shiftKey?.01:step));}},
-      React.createElement('svg', {viewBox:'0 0 '+width+' 82','aria-hidden':true}, ticks), React.createElement('span',{className:'distance-marker'})),
-    React.createElement('div',{className:'distance-hint'},'Drag to adjust · tap the number to type'),
-    React.createElement('div',{className:'distance-footer'}, last!==null && React.createElement('button',{type:'button',className:'distance-last',onClick:()=>set(last)},'Use last · '+last+' '+unit), React.createElement('small',null,'0.1 '+unit+' per tick')));
+  const unitWord = unit === 'mi' ? 'miles' : 'km';
+  return h('section', { className: 'distance-pad', 'aria-label': 'Distance entry' },
+    h('div', { className: 'distance-pad-top' },
+      h('span', { className: 'distance-pad-label' }, 'Distance'),
+      h('output', { className: `distance-pad-value${number > 0 ? '' : ' is-empty'}`, 'aria-live': 'polite', 'aria-label': number > 0 ? `${tidy(number)} ${unitWord}` : 'No distance' }, number > 0 ? tidy(number).toFixed(2) : '0.00'),
+      h('button', { type: 'button', className: 'distance-pad-unit', 'aria-label': `Change distance unit; currently ${unitWord}`, onClick: () => { if (number > 0) onChange(show(unit === 'mi' ? number * 1.609344 : number / 1.609344)); onUnitChange(unit === 'mi' ? 'km' : 'mi'); } }, unit)),
+    last !== null && last > 0 && h('button', { type: 'button', className: 'distance-pad-last', onClick: () => onChange(show(last)) }, `Same as last · ${last} ${unit}`),
+    h('div', { className: 'distance-pad-keys' },
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back'].map(key => h('button', { key, type: 'button', className: `distance-pad-key${key.length > 1 ? ' is-action' : ''}`, 'aria-label': key === 'clear' ? 'Clear distance' : key === 'back' ? 'Delete last digit' : undefined, onClick: () => press(key) }, key === 'clear' ? 'Clear' : key === 'back' ? '⌫' : key))));
 };
 
 const TimedDurationModal = ({
@@ -9786,7 +9780,7 @@ const TimedDurationModal = ({
     className: 'btn btn-secondary',
     onClick: onLogPresence,
     style: { alignSelf: 'flex-start', width: 'auto', minHeight: '52px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left' }
-  }, /*#__PURE__*/React.createElement('span', { style: { fontSize: '16px', lineHeight: 1, flexShrink: 0 } }, "¯\\_(ツ)_/¯"), /*#__PURE__*/React.createElement('span', { style: { display: 'flex', flexDirection: 'column', gap: '1px' } }, /*#__PURE__*/React.createElement('strong', { style: { fontSize: '13px' } }, 'Did some'), /*#__PURE__*/React.createElement('small', { style: { fontSize: '10px', color: 'var(--text-faint)' } }, 'No sets or reps'))), distanceEnabled && React.createElement(DistanceDrag, {value:distanceValue,unit:distanceUnit,onChange:setDistanceValue,onUnitChange:setDistanceUnit,lastDistance}), editMode ? /*#__PURE__*/React.createElement("div", { className: 'timer-edit-view' }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement('span', { style: { fontSize: '16px', lineHeight: 1, flexShrink: 0 } }, "¯\\_(ツ)_/¯"), /*#__PURE__*/React.createElement('span', { style: { display: 'flex', flexDirection: 'column', gap: '1px' } }, /*#__PURE__*/React.createElement('strong', { style: { fontSize: '13px' } }, 'Did some'), /*#__PURE__*/React.createElement('small', { style: { fontSize: '10px', color: 'var(--text-faint)' } }, 'No sets or reps'))), distanceEnabled && React.createElement(DistancePad, {value:distanceValue,unit:distanceUnit,onChange:setDistanceValue,onUnitChange:setDistanceUnit,lastDistance}), editMode ? /*#__PURE__*/React.createElement("div", { className: 'timer-edit-view' }, /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       justifyContent: 'space-between',
@@ -10568,10 +10562,21 @@ const HistoryModal = ({
   onUniformWeight,
   onUniformReps,
   onBoth,
-  onNavigate
+  onNavigate,
+  onOpenContext
 }) => {
   const [history, setHistory] = useState([]);
   const [sessionNotes, setSessionNotes] = useState({});
+  // "Last time is king": the log button carries the most recent set (2026-12-09).
+  const lastLine = (() => {
+    const session = history.find(day => day.sets.some(set => !isPresenceOnlySet(set)));
+    if (!session) return null;
+    const measured = session.sets.filter(set => !isPresenceOnlySet(set));
+    const set = measured[measured.length - 1];
+    const load = set.weightType === 'bodyweight' ? 'Bodyweight' : set.weightType === 'banded' ? set.bandedColor || 'Banded' : set.weight != null && set.weightType !== 'none' ? formatRecordedWeight(set) : null;
+    const amount = set.reps != null ? `${set.reps} reps` : set.distance ? `${set.distance} ${set.distanceUnit || ''}`.trim() : null;
+    return `Last · ${[load, amount].filter(Boolean).join(' × ') || 'logged'} · ${formatDateShort(session.date)}`;
+  })();
   useEffect(() => {
     const loadHistory = async () => {
       const sets = await dbOps.sets.getByExerciseId(exercise.id);
@@ -10616,20 +10621,20 @@ const HistoryModal = ({
     size: 20
   }))), /*#__PURE__*/React.createElement("div", {
     className: "modal-content"
-  }, onOpenNotes && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginBottom: '16px'
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn",
-    onClick: onOpenNotes,
-    style: {
-      width: '100%',
-      fontSize: '12px',
-      padding: '10px 4px',
-      fontWeight: '600'
-    }
-  }, "Open Notes")), onLogSet && /*#__PURE__*/React.createElement("div", {
+  }, onLogSet && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "log-set-hero",
+    onClick: onLogSet
+  }, /*#__PURE__*/React.createElement("span", { className: "log-set-hero-plus", "aria-hidden": true }, /*#__PURE__*/React.createElement(IconPlus, { size: 22 })), /*#__PURE__*/React.createElement("span", { className: "log-set-hero-text" }, /*#__PURE__*/React.createElement("strong", null, "Log a set"), /*#__PURE__*/React.createElement("small", null, lastLine || 'First time on this one'))), onOpenContext && /*#__PURE__*/React.createElement("div", {
+    className: "log-screen-links",
+    role: "group",
+    "aria-label": `${exercise.name} options`
+  }, [['history', 'History'], ['notes', 'Notes'], ['edit', 'Edit']].map(([tab, label]) => /*#__PURE__*/React.createElement("button", {
+    key: tab,
+    type: "button",
+    className: "log-screen-link",
+    onClick: () => tab === 'notes' && onOpenNotes ? onOpenNotes() : onOpenContext(tab)
+  }, label))), onLogSet && /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: '4px',
@@ -10637,15 +10642,6 @@ const HistoryModal = ({
       width: '100%'
     }
   }, /*#__PURE__*/React.createElement("button", {
-    className: "btn",
-    onClick: onLogSet,
-    style: {
-      flex: 1,
-      fontSize: '12px',
-      padding: '10px 4px',
-      fontWeight: '600'
-    }
-  }, "Log a Set"), /*#__PURE__*/React.createElement("button", {
     className: "btn btn-secondary",
     onClick: onUniformWeight,
     "aria-label": "Uniform weight",
@@ -14147,6 +14143,7 @@ const ActivityContextModal = ({
   exerciseName,
   defaultTab,
   currentDate,
+  onDay = true,
   onClose,
   onAction,
   onNavigate,
@@ -14905,7 +14902,7 @@ const ActivityContextModal = ({
       WebkitAppearance: 'none',
       textAlign: 'left'
     }
-  }, "Rename"), /*#__PURE__*/React.createElement("button", {
+  }, "Rename"), onDay && /*#__PURE__*/React.createElement("button", {
     onClick: () => {
       onAction('delete');
       onClose();
@@ -15953,7 +15950,8 @@ function App() {
   const [showNoteInput, setShowNoteInput] = useState(null);
   const [showQuickNotes, setShowQuickNotes] = useState(null);
   const [selectedQuickNotes, setSelectedQuickNotes] = useState({});
-  const [activityContext, setActivityContext] = useState(null); // { exerciseId, exerciseName, defaultTab: 'history'|'notes'|'edit' }
+  const [activityContext, setActivityContext] = useState(null);
+  const contextReturnRef = useRef(null); // { exerciseId, exerciseName, defaultTab: 'history'|'notes'|'edit' }
   const [gripPeek, setGripPeek] = useState(null);
   // Holds the activity whose card just opened itself after its first set of the
   // day. Drives the vibe-dial prompt and the card halo, and is cleared the
@@ -17929,17 +17927,25 @@ function App() {
     exerciseName: activityContext.exerciseName,
     defaultTab: activityContext.defaultTab,
     currentDate: currentDate,
-    onClose: () => setActivityContext(null),
+    onDay: !!groupedExercises[activityContext.exerciseId],
+    onClose: () => {
+      const back = contextReturnRef.current;
+      contextReturnRef.current = null;
+      setActivityContext(null);
+      if (back) { setSelectedExercise(back); setModal('activityHistory'); }
+    },
     onNavigate: (date, exId) => {
+      contextReturnRef.current = null;
       setCurrentDate(date);
       setExpandedExercise(exId);
       setActivityContext(null);
     },
     onAction: action => {
-      const exercise = groupedExercises[activityContext.exerciseId];
-      if (exercise) {
-        handleMenuClick(exercise, action);
-      }
+      // An edit picks its own screen; don't bounce back to the log screen after it.
+      contextReturnRef.current = null;
+      // Activities not on this day have no card; edit them all the same.
+      const exercise = groupedExercises[activityContext.exerciseId] || { exerciseId: activityContext.exerciseId, exerciseName: activityContext.exerciseName, sets: [] };
+      handleMenuClick(exercise, action);
     },
     categories: categories,
     unit: unit,
@@ -18010,6 +18016,12 @@ function App() {
     onUniformWeight: isNeutralExercise(selectedExercise) ? undefined : handleUniformWeight,
     onUniformReps: isNeutralExercise(selectedExercise) ? undefined : handleUniformReps,
     onBoth: isNeutralExercise(selectedExercise) ? undefined : handleBoth,
+    // History / Notes / Edit without logging a set; closing comes back here (2026-12-09).
+    onOpenContext: tab => {
+      contextReturnRef.current = selectedExercise;
+      setModal(null);
+      setActivityContext({ exerciseId: selectedExercise.id, exerciseName: selectedExercise.name, defaultTab: tab });
+    },
     onNavigate: (date, exId) => {
       setCurrentDate(date);
       setExpandedExercise(exId);
