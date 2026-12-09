@@ -4632,6 +4632,21 @@ const getSetType = set => {
 };
 const isNeutralExercise = exercise => exercise?.type === 'neutral';
 const isNeutralAnchorSet = set => !!set?.isPlaceholder || set?.type === 'neutral';
+// 2026-12-09: a new set starts with the load you've actually been using, not the activity's
+// fixed setting. Tim: "if the past three sets of any activity are one thing like body weight,
+// then the next one should obviously be body weight unless it's changed." Following the most
+// recent set does both: three bodyweight sets in a row start bodyweight, and the moment you
+// change it the next set follows the change. The activity's own setting only applies to an
+// activity with no sets yet. Returns null when there is no history.
+const loadKindOfSet = set => set.weightType === 'banded' ? 'banded' : set.weightType === 'bodyweight' && !set.weight ? 'bodyweight' : set.weightType === 'none' || set.weight == null ? 'none' : 'weighted';
+const startingLoadFromHistory = async (exerciseId, date) => {
+  const sets = (await dbOps.sets.getByExerciseId(exerciseId)).filter(set => set.date <= date && !isPresenceOnlySet(set) && !isNeutralAnchorSet(set));
+  if (!sets.length) return null;
+  sets.sort((a, b) => b.date.localeCompare(a.date) || (b.setOrder || 0) - (a.setOrder || 0) || (b.createdAt || 0) - (a.createdAt || 0));
+  const last = sets[0];
+  const kind = loadKindOfSet(last);
+  return { kind, selection: kind === 'weighted' ? carryRecordedWeight(last) : kind === 'banded' ? { weight: null, weightType: 'banded', bandedColor: last.bandedColor } : { weight: null, weightType: kind } };
+};
 const isPresenceOnlySet = set => !!set?.isPresenceOnly;
 const getVisibleSets = sets => {
   const visible = (sets || []).filter(set => !isNeutralAnchorSet(set));
@@ -16371,6 +16386,7 @@ function App() {
     // Bypass weight picker for bodyweight/no-weight exercises
     const fullEx = await dbOps.exercises.get(loggingExercise.id);
     await primeGripSelection(fullEx || loggingExercise);
+    if (await openSetFromHistory(fullEx || loggingExercise, returnTo)) return;
     if (fullEx?.weightDefault === 'bodyweight' || fullEx?.weightDefault === 'none') {
       setSelectedWeight({
         weight: null,
@@ -16384,6 +16400,20 @@ function App() {
       return;
     }
     setModal('weightPicker', returnTo);
+  };
+  // The next set starts with the last set's load (see startingLoadFromHistory). Bodyweight,
+  // a band or no load goes straight to reps or the timer, where the Load chip changes it;
+  // a weight opens the weight screen, which already starts at that weight and mode.
+  const openSetFromHistory = async (exercise, returnTo) => {
+    const start = await startingLoadFromHistory(exercise.id, currentDate);
+    if (!start) return false;
+    if (start.kind === 'weighted') {
+      setModal('weightPicker', returnTo);
+      return true;
+    }
+    setSelectedWeight(start.selection);
+    setModal(exercise.type === 'timed' ? 'timedDuration' : 'repPicker', returnTo);
+    return true;
   };
   const handleUniformWeight = async () => {
     setPendingLockType('uniformWeight');
@@ -17593,6 +17623,7 @@ function App() {
             await primeGripSelection(fullExercise);
             setPreviousWeight(null);
             setSetNumber(1);
+            if (await openSetFromHistory({ ...fullExercise, type: fullExercise.type || exerciseType })) return;
             if (exerciseType === 'timed') {
               setSelectedWeight({
                 weight: null,
