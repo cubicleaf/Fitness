@@ -1876,13 +1876,32 @@
             margin-bottom: 8px;
         }
 
-        .weight-equipment-row { align-items: center; gap: 8px; margin-bottom: 18px; }
-        .weight-equipment-trigger {
-            display: inline-flex; align-items: center; gap: 10px;
-            min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
-            background: color-mix(in srgb, var(--accent) 12%, var(--bg-page));
-            color: var(--accent-soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        .weight-equipment-row { align-items: center; gap: 8px; margin-bottom: 12px; }
+        /* 2026-12-09: the loading choice is a visible three-way toggle (fill marks the pick; no rings or edge marks). */
+        .weight-mode-toggle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, var(--bg-page)); }
+        .weight-mode-option, .weight-bar-kind {
+            min-width: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: 10px;
+            background: transparent; color: var(--accent-soft); font: inherit; font-size: 13px; font-weight: 600;
+            cursor: pointer; -webkit-appearance: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
+        /* No background transition here: the app's squircle painter reads the fill once per change,
+           and a mid-transition read of a transparent start removed the plate (found 2026-12-09). */
+        .weight-mode-option.is-selected { background: var(--accent); color: var(--text-bright); }
+        .weight-mode-option:focus-visible, .weight-bar-kind:focus-visible { outline: none; filter: brightness(1.22); }
+        .weight-bar-kinds { display: flex; gap: 6px; margin: 0 0 10px; }
+        .weight-bar-kind { flex: 1; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--accent) 8%, var(--bg-page)); }
+        .weight-bar-kind.is-selected { background: color-mix(in srgb, var(--accent) 35%, var(--bg-page)); color: var(--text-bright); }
+        .weight-bar-custom { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; color: var(--text-faint); font-size: 12px; }
+        .weight-bar-custom input { width: 96px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, var(--bg-page)); color: var(--text-bright); font: inherit; font-size: 16px; }
+        .weight-total-edit { display: inline-flex; align-items: center; gap: 4px; color: var(--text-bright); font-size: 17px; font-weight: 700; }
+        .weight-total-edit input {
+            min-width: 3ch; min-height: 44px; margin: 0; padding: 0 6px; border: 0; border-radius: 10px;
+            background: color-mix(in srgb, var(--accent) 14%, var(--bg-page)); color: var(--text-bright);
+            font: inherit; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+            appearance: textfield; -webkit-appearance: none;
+        }
+        .weight-total-edit input::-webkit-inner-spin-button { appearance: none; }
+        .weight-total-edit input:focus { outline: none; background: color-mix(in srgb, var(--accent) 35%, var(--bg-page)); }
         .weight-entry-mode { animation: timer-screen-enter 200ms cubic-bezier(0.25, 0.1, 0.25, 1); }
         .weight-entry-label { display: block; color: var(--text-bright); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
         /* Clarity Rings own the adjustment outlines; the organic Clarity
@@ -1932,27 +1951,8 @@
         .weight-picker-content .weight-presets-toggle { min-width: 44px; }
         .weight-picker-content .weight-grid { max-width: 320px; gap: 6px; }
         .weight-picker-content .weight-btn { min-height: 50px; padding: 10px 4px; }
-        .weight-equipment-menu {
-            position: fixed; z-index: 12000; max-height: calc(100dvh - 24px); overflow-y: auto;
-            padding: 6px; border-radius: 14px; background: var(--surface);
-            border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--surface));
-            box-shadow: 0 12px 36px rgba(12, 6, 10, .4);
-            animation: timer-screen-enter 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
-        }
-        .weight-equipment-menu button {
-            position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px;
-            background: transparent; color: var(--text-body); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
-        }
-        .weight-equipment-menu button[aria-checked="true"], .weight-equipment-menu button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--text-bright); }
-        .weight-equipment-menu button[aria-checked="true"]::before { content: ''; position: absolute; left: 2px; top: 12px; bottom: 12px; width: 2px; background: var(--accent-soft); }
-        .weight-bar-options { margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--accent) 18%, var(--surface)); }
-        .weight-bar-input { display: block; padding: 8px 12px; color: var(--text-faint); font-size: 12px; }
-        .weight-bar-input input { display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--bg-page); color: var(--text-bright); font: inherit; font-size: 16px; }
-        .weight-equipment-menu .weight-menu-done { width: auto; margin: 4px 12px; color: var(--accent-soft); font-weight: 700; }
         @media (prefers-reduced-motion: reduce) {
-            .weight-entry-mode, .weight-equipment-menu { animation: none; }
-            .weight-equipment-trigger span { transition: none !important; }
+            .weight-entry-mode { animation: none; }
         }
 
         .weight-presets-heading {
@@ -8416,55 +8416,7 @@ const PickerChip = ({
   className: "picker-chip-label"
 }, label));
 // Equipment belongs to the set. This menu never rewrites the activity or history.
-const WeightEquipmentMenu = ({ anchor, mode, onMode, barKind, onBarKind, customBarWeight, onCustomBarWeight, unit, onClose }) => {
-  const h = React.createElement;
-  const menuRef = useRef(null);
-  const [position, setPosition] = useState({ top: 0, left: 0, width: 280 });
-  React.useLayoutEffect(() => {
-    const positionMenu = () => {
-      const rect = anchor.current.getBoundingClientRect();
-      const width = Math.min(280, window.innerWidth - 24);
-      const height = menuRef.current?.offsetHeight || 280;
-      setPosition({ width, left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)), top: Math.max(12, Math.min(rect.bottom + 6, window.innerHeight - height - 12)) });
-    };
-    positionMenu();
-    menuRef.current?.querySelector('[role="menuitemradio"][aria-checked="true"]')?.focus({ preventScroll: true });
-    const outside = event => {
-      if (!menuRef.current?.contains(event.target) && !anchor.current?.contains(event.target)) onClose(false);
-    };
-    const escape = event => { if (event.key === 'Escape') { event.preventDefault(); onClose(true); } };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    window.addEventListener('resize', positionMenu);
-    window.addEventListener('scroll', positionMenu, true);
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); window.removeEventListener('resize', positionMenu); window.removeEventListener('scroll', positionMenu, true); };
-  }, [mode]);
-  const onKeyDown = event => {
-    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(true); return; }
-    if (event.target.tagName === 'INPUT') return;
-    const items = [...menuRef.current.querySelectorAll('button')];
-    let index = items.indexOf(document.activeElement);
-    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault();
-      index = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-      items[index]?.focus();
-    } else if (event.key === 'Tab') {
-      const controls = [...menuRef.current.querySelectorAll('button, input')];
-      const i = controls.indexOf(document.activeElement);
-      if (event.shiftKey && i === 0 || !event.shiftKey && i === controls.length - 1) { event.preventDefault(); onClose(true); }
-    } else if (event.key.length === 1 && /[a-z]/i.test(event.key)) {
-      items.find(item => item.textContent.toLowerCase().startsWith(event.key.toLowerCase()))?.focus();
-    }
-  };
-  const option = (value, label) => h('button', { key: value, type: 'button', role: 'menuitemradio', 'aria-checked': mode === value, onClick: () => { onMode(value); if (value !== 'bar') onClose(true); } }, label, mode === value && h('span', { 'aria-hidden': true }, '✓'));
-  return ReactDOM.createPortal(h('div', { id: 'weight-equipment-menu', ref: menuRef, className: 'weight-equipment-menu', role: 'menu', 'aria-label': 'Equipment for this set', style: position, onKeyDown, onClick: event => event.stopPropagation() },
-    option('total', 'Fixed weight'), option('bar', 'Bar + plates'), option('per-side', 'Per hand'),
-    mode === 'bar' && h('div', { className: 'weight-bar-options', role: 'group', 'aria-label': 'Choose a bar' },
-      [['barbell', `${unit === 'kg' ? 20 : 45} ${unit} bar`], ['ez', `EZ bar · ${unit === 'kg' ? 9.1 : 20} ${unit}`], ['custom', 'Custom bar']].map(([value, label]) => h('button', { key: value, type: 'button', 'aria-pressed': barKind === value, onClick: () => onBarKind(value) }, label, barKind === value && h('span', { 'aria-hidden': true }, '✓'))),
-      barKind === 'custom' && h('label', { className: 'weight-bar-input' }, `Bar weight (${unit})`, h('input', { type: 'number', inputMode: 'decimal', min: '0.1', step: '0.1', value: customBarWeight, onChange: event => onCustomBarWeight(event.target.value) })),
-      h('button', { type: 'button', className: 'weight-menu-done', onClick: () => onClose(true) }, 'Done')
-    )), document.body);
-};
+const WEIGHT_MODES = [['total', 'Total'], ['bar', 'Bar + plates'], ['per-side', 'Per hand']];
 const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWeight, initialSelection = null, setNumber, unit = 'lbs', gripTrackingEnabled = false, initialGrip = null, gripLockedForDay = false, onGripChange, gripReason, onDisableGrip }) => {
   const h = React.createElement;
   const [mode, setMode] = useState(['barbell', 'bar-custom'].includes(exercise.weightMeaning) ? 'bar' : exercise.weightMeaning === 'per-side' ? 'per-side' : 'total');
@@ -8479,8 +8431,7 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
   const [selectedBandColor, setSelectedBandColor] = useState(null);
   const [bandedCustomName, setBandedCustomName] = useState('');
   const [showAllWeightPresets, setShowAllWeightPresets] = useState(false);
-  const [showEquipment, setShowEquipment] = useState(false);
-  const equipmentRef = useRef(null);
+  const [totalDraft, setTotalDraft] = useState(null);
   const [openSheet, setOpenSheet] = useState(null);
   const isBarExercise = mode === 'bar';
   const barWeight = barKind === 'barbell' ? unit === 'kg' ? 20 : 45 : barKind === 'ez' ? unit === 'kg' ? 9.1 : 20 : Math.max(0, Number(customBarWeight) || 0);
@@ -8494,8 +8445,20 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
     const next = roundLoad(Math.max(0, Number(value) || 0));
     if (isBarExercise) setSideWeight(next); else if (mode === 'per-side') setHandWeight(next); else setFixedWeight(next);
   };
-  const closeEquipment = (restoreFocus = true) => { setShowEquipment(false); if (restoreFocus) equipmentRef.current?.focus(); };
-  const changeMode = next => { setMode(next); setShowAllWeightPresets(false); };
+  // Typing the total on a bar works the plates out: (total - bar) / 2 per side.
+  const applyTypedTotal = raw => {
+    setTotalDraft(raw);
+    const total = Number(raw);
+    if (raw === '' || !Number.isFinite(total)) return;
+    setSideWeight(roundLoad(Math.max(0, total - barWeight) / 2));
+  };
+  const totalBelowBar = totalDraft !== null && totalDraft !== '' && Number(totalDraft) < barWeight;
+  // Switching to Total carries the bar's whole weight over, so a 70 lbs bar stays 70.
+  const changeMode = next => {
+    if (next === mode) return;
+    if (next === 'total' && isBarExercise && barWeight > 0) setFixedWeight(weight);
+    setMode(next); setShowAllWeightPresets(false); setTotalDraft(null);
+  };
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -8720,9 +8683,14 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
       h('div', { className: 'modal-content weight-picker-content' },
         h('div', { className: 'picker-chip-row weight-equipment-row' },
           h(PickerChip, { icon: h(IconDumbbell, { size: 32 }), iconOwnsSurface: true, compact: true, label: 'Load', isSet: false, ariaLabel: 'Change how this set is loaded', onClick: () => setOpenSheet('load') }),
-          h('button', { type: 'button', ref: equipmentRef, className: 'weight-equipment-trigger', 'aria-label': 'Equipment for this set', 'aria-haspopup': 'menu', 'aria-expanded': showEquipment, 'aria-controls': showEquipment ? 'weight-equipment-menu' : undefined, onClick: () => setShowEquipment(value => !value), onKeyDown: event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); setShowEquipment(true); } } }, isBarExercise ? 'Bar + plates' : mode === 'per-side' ? 'Per hand' : 'Fixed weight', h('span', { 'aria-hidden': true, style: { display: 'inline-block', transform: showEquipment ? 'rotate(180deg)' : 'none', transition: 'transform 200ms cubic-bezier(0.25, 0.1, 0.25, 1)' } }, '⌄')),
           gripTrackingEnabled && h(PickerChip, { icon: h(IconHandPlacement, { size: 32 }), iconOwnsSurface: true, compact: true, label: 'Grip', isSet: !!formatGripLabel(initialGrip), ariaLabel: formatGripLabel(initialGrip) ? `Grip: ${formatGripLabel(initialGrip)}. Tap to change.` : 'Set grip', onClick: () => setOpenSheet('grip') })
         ),
+        // 2026-12-09: how the set is loaded is always on screen, one tap to switch.
+        h('div', { className: 'weight-mode-toggle', role: 'radiogroup', 'aria-label': 'How this set is loaded' },
+          WEIGHT_MODES.map(([value, label]) => h('button', { key: value, type: 'button', role: 'radio', 'aria-checked': mode === value, className: `weight-mode-option${mode === value ? ' is-selected' : ''}`, onClick: () => changeMode(value) }, label))),
+        isBarExercise && h('div', { className: 'weight-bar-kinds', role: 'radiogroup', 'aria-label': 'Which bar' },
+          [['barbell', `${unit === 'kg' ? 20 : 45} ${unit} bar`], ['ez', `EZ · ${unit === 'kg' ? 9.1 : 20}`], ['custom', barKind === 'custom' && Number(customBarWeight) > 0 ? `Other · ${roundLoad(customBarWeight)}` : 'Other bar']].map(([value, label]) => h('button', { key: value, type: 'button', role: 'radio', 'aria-checked': barKind === value, className: `weight-bar-kind${barKind === value ? ' is-selected' : ''}`, onClick: () => setBarKind(value) }, label))),
+        isBarExercise && barKind === 'custom' && h('label', { className: 'weight-bar-custom' }, `Bar weight (${unit})`, h('input', { type: 'number', inputMode: 'decimal', min: '0.1', step: '0.1', placeholder: unit === 'kg' ? '10' : '25', value: customBarWeight, onFocus: event => event.target.select(), onChange: event => setCustomBarWeight(event.target.value) })),
         h('div', { key: mode, className: 'weight-entry-mode' },
           h('label', { className: 'weight-entry-label', htmlFor: 'set-weight-input' }, isBarExercise ? `Plates on each side (${unit})` : mode === 'per-side' ? `Weight in each hand (${unit})` : `Total weight (${unit})`),
           h('div', { className: 'weight-entry-stepper' },
@@ -8735,8 +8703,14 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
             [1, 5].map(amount => h('button', { key: amount, className: 'weight-ring-step', type: 'button', 'aria-label': `Add ${amount} ${unit}${isBarExercise ? ' per side' : ''}`, onClick: () => applyStepperValue(stepperValue + amount) }, h(IconClarityRing, { size: '100%' }), h('span', null, `+${amount}`))),
             h('button', { type: 'button', className: 'weight-ring-step weight-ring-confirm', disabled: !ready || isBarExercise && barWeight <= 0, 'aria-label': `Use ${weight} ${unit}${isBarExercise ? ' total' : mode === 'per-side' ? ' each' : ''}`, onClick: () => selectMeasuredWeight(weight) }, h(IconClarityRing, { size: '100%' }), h(IconCheck, { size: 22 }))
           ),
-          isBarExercise && h('div', { className: 'weight-equation', 'aria-live': 'polite' }, h('span', null, `${barWeight} ${unit} ${barName.toLowerCase()} + ${sideWeight} ${unit} × 2`), h('strong', null, `= ${weight} ${unit} total`)),
-          isBarExercise && barWeight <= 0 && h('div', { className: 'weight-entry-hint', role: 'status' }, 'Choose the bar’s weight in the equipment menu.'),
+          isBarExercise && h('div', { className: 'weight-equation' },
+            h('span', { 'aria-live': 'polite' }, `${barWeight} ${unit} ${barName.toLowerCase()} + ${sideWeight} ${unit} × 2`),
+            h('label', { className: 'weight-total-edit' }, '= ',
+              h('input', { type: 'number', inputMode: 'decimal', min: '0', step: '0.5', 'aria-label': `Total weight in ${unit}; plates per side follow`, value: totalDraft ?? weight, style: { width: `${Math.max(2, String(totalDraft ?? weight).length) + 1}ch` }, disabled: !ready || barWeight <= 0, onFocus: event => { setTotalDraft(String(weight)); event.target.select(); }, onChange: event => applyTypedTotal(event.target.value), onBlur: () => setTotalDraft(null), onKeyDown: event => { if (event.key === 'Enter') event.currentTarget.blur(); } }),
+              ` ${unit} total`)),
+          isBarExercise && totalBelowBar && h('div', { className: 'weight-entry-hint', role: 'status' }, `That’s less than the bar alone. For a fixed barbell, tap Total.`),
+          isBarExercise && barWeight <= 0 && h('div', { className: 'weight-entry-hint', role: 'status' }, 'Enter the bar’s weight above.'),
+          mode === 'total' && barTypeFromExercise(exercise) && h('div', { className: 'weight-entry-hint' }, 'Total is the whole weight, bar included. Good for a fixed barbell from the rack.'),
           lastMeasured && h('div', { className: 'weight-entry-hint' }, `Last ${formatRecordedWeight(lastMeasured)} · ${lastMeasured.date === selectedDate ? 'Today' : formatDateShort(lastMeasured.date)}`),
           h('div', { className: 'weight-presets-heading' }, h('div', { className: 'section-title' }, isBarExercise ? 'Per side' : mode === 'per-side' ? 'Per hand' : 'Weights'), options.length > 10 && h('button', { type: 'button', className: 'weight-presets-toggle', 'aria-expanded': showAllWeightPresets, onClick: () => setShowAllWeightPresets(value => !value) }, showAllWeightPresets ? 'Fewer' : 'More')),
           h('div', { id: 'weight-preset-options', className: `weight-grid${showAllWeightPresets ? '' : ' is-quick'}` }, visibleOptions.map(value => h('button', { type: 'button', key: value, className: 'weight-btn', 'aria-label': isBarExercise ? `Use ${value} ${unit} per side, ${roundLoad(barWeight + value * 2)} ${unit} total` : `Use preset ${value} ${unit}${mode === 'per-side' ? ' each' : ''}`, disabled: !ready || isBarExercise && barWeight <= 0, onClick: () => selectMeasuredWeight(isBarExercise ? roundLoad(barWeight + value * 2) : value) }, value)))
@@ -8744,8 +8718,7 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
       ),
       openSheet === 'load' && h(PickerSheet, { title: 'Load', onClose: () => setOpenSheet(null) }, loadSheetContent),
       openSheet === 'grip' && gripTrackingEnabled && h(PickerSheet, { title: 'Grip', onClose: () => setOpenSheet(null) }, h(GripInlineSelector, { embedded: true, initialGrip, onChange: onGripChange, gripReason, onDisableGrip: () => { setOpenSheet(null); if (onDisableGrip) onDisableGrip(); } }))
-    ),
-    showEquipment && h(WeightEquipmentMenu, { anchor: equipmentRef, mode, onMode: changeMode, barKind, onBarKind: setBarKind, customBarWeight, onCustomBarWeight: setCustomBarWeight, unit, onClose: closeEquipment })
+    )
   );
 };
 // Keep every historical badge intact while reserving the toolbar's left side for controls.

@@ -2,11 +2,11 @@
 attention: Active
 state: Live
 form: Website
-updated: 2026-12-08
+updated: 2026-12-09
 live_url: https://fit-logs.vercel.app
 ---
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-09
 
 ## Where it stands
 
@@ -24,6 +24,11 @@ live_url: https://fit-logs.vercel.app
 The dated build diary ("Where I left off", July to 2026-10-27) and the Activity log were moved word for word to [`_docs/STATUS-HISTORY-through-2026-10.md`](./_docs/STATUS-HISTORY-through-2026-10.md) on 2026-11-20. Look there for "why did we do X in September". Decisions stay below.
 
 ## Decisions
+
+### 2026-12-09 — The weight screen shows how a set is loaded, and a bar's total can be typed (branch `weight-mode-toggle`, not merged)
+**What:** At Tim's ask ("fix the multi exercises like skull crushers… input the total weight manually… toggle between them in a very easy manner… from the very initial screen"): the hidden "Fixed weight ⌄" dropdown is gone. The weight screen now shows a three-way toggle, Total · Bar + plates · Per hand. In Bar + plates mode the bar choice (45 bar, EZ 20, Other bar with its weight field) sits right under it, and the "= N lbs total" line is a field: typing 70 on a 45 bar sets 12.5 per side. Switching from Bar + plates to Total carries the whole weight over, so a 70 lb fixed barbell from the rack is Total → 70 → ✓ and logs as plain "70 lbs". A total under the bar's own weight says to use Total. The screen still opens in whatever mode the last set used.
+**Why:** Skull crushers and similar are done with a fixed rack barbell one day and a loaded bar or dumbbells the next; the dropdown hid the switch and bar mode only took plates per side.
+**How to apply:** Check `tests/headless/weight-mode-toggle.cjs` fails on `main` and passes on the branch (WebKit and Chrome); the four 12-08 checks still pass. Buttons painted by the app's squircle painter must not transition `background-color` (a mid-transition read dropped the plate). Not yet on a phone.
 
 ### 2026-12-08 — Four phone bugs fixed (merged to `main` `61fdf3b` at Tim's yes, live on fit-logs.vercel.app the same day)
 **What:** At Tim's ask: (1) a day with no date record and no weekday record no longer stops the day from loading (`hasOwn` on a missing record threw); the crash screen is now readable with a Reload button. Tim's "tapped Leg Curl and the screen went dark" did not reproduce with the sample data in WebKit or Chrome. (2) Taps inside an open activity card (Both, Add Set, a set chip) no longer bubble to the header and close it; the end-of-close "nudge" was an 8px margin collapsing out of the card the instant its padding hit 0, now padding plus an animated card margin with the same gaps. (3) The day-sheet split tab's plate is the button itself (no `scale(0.85)` artwork) and `FitLabel` shows "Mobility Day Activities", then "Mobility Day", then the name with an ellipsis, whichever fits. (4) Past days read their split again: since 2026-10-07 a past day read only the legacy `__split_<date>` note, written only when a split was set on an already-past day, so splits picked on the day and days that followed the weekday plan vanished at midnight. The data was still on the date records. Order now: the date's own record, an older split routine it points at, the legacy note, then the weekday plan back to when that weekday was set (`setOn`, or 2026-11-23 when Tim set them all by hand). Changing a weekday first writes the old split onto past dates that were showing it; renaming a split carries to weekday and date records.
@@ -128,6 +133,8 @@ Entries from 2026-09-29 to 2026-10-08 moved word for word to [`_docs/status-arch
 
 ## Open
 
+- **Edit an activity without logging a set first** (Tim, 2026-12-09). Mockups shown in chat 2026-12-09: A pencil on each Add Activity row, B a small activity sheet (Log a set, then History / Notes / Edit), C long-press menu. Waiting on Tim's pick; Claude suggested B.
+- **Better miles entry than the drag ruler** (Tim, 2026-12-09: "the drag UI for the miles sucks"). Working mockups shown in chat 2026-12-09: A keypad with the decimal filled in, B miles and tenths wheels, C "same as last" plus ±0.1/±1 and 5K/10K chips, D a ruler that speeds up and coasts. Waiting on Tim's pick.
 - **"Leg Curl turned the screen dark"** (2026-12-08) did not reproduce with the sample data. Needs from Tim: where he tapped it (daily screen card, day sheet list, or search) and on which date, or a CSV backup from his phone to replay.
 
 ## Front Burner
