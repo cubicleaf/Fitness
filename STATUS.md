@@ -25,12 +25,17 @@ The dated build diary ("Where I left off", July to 2026-10-27) and the Activity 
 
 ## Decisions
 
+### 2026-12-09 — Grip, distance and bands follow how the activity has been used (merged to `main` at Tim's go-ahead)
+**What:** Tim said build all three. Grip: shows once any set of the activity had a grip, as one line in words ("Pronated · Wide · change") starting at the last grip used on any day, and the "Last" lines include it. An activity with sets but no grip ever gets a small "+ Grip"; picking one there saves it and grip shows from then on. Grip turned on by hand always shows; "Don't ask" always hides. The name guess only decides for an activity with no sets. Distance: the keypad shows once the activity has logged a distance; with sets but none, "+ Distance" opens it for that set; no sets yet falls back to the name guess. Bands: the Load sheets (weight screen and reps screen) start with "Your bands", the band names used on this activity, newest first, one tap each.
+**Why:** Tim's 2026-12-09 principle (entry above), and his ask that grip be visible and learned from past entries.
+**How to apply:** `activityUsageFor`, `gripVisibleFor`, `distanceVisibleFor` in `index.html`; check `tests/headless/usage-shapes-screen.cjs` (fails on `main` before, passes after, WebKit and Chrome). Demo runs never logged a distance, so the demo shows "+ Distance" on them; that's the rule working.
+
 ### 2026-12-09 — Screens adapt to how this activity has been used
 **What:** Tim's principle: what a logging screen shows for an activity is decided by what the user has already used on that activity (a weight, a grip, a distance and the like), not by a fixed setting or a name guess alone. Something used before shows, filled in from last time; something never used stays out of the way behind a small "+" that, once used, makes it show from then on.
 **Why:** Tim, 2026-12-09: "I love that idea of the screen that you see being dynamic to the activity, based on how the user has used the capability of that activity."
-**How to apply:** Name guesses stay as a first hint for new activities; the user's own history wins. A user's explicit "Don't ask" still hides a thing. The 2026-12-09 load default (start from the last set's load) is the first case; grip and distance are next.
+**How to apply:** Name guesses stay as a first hint for new activities; the user's own history wins. A user's explicit "Don't ask" still hides a thing. Built 2026-12-09 for the load default, grip, distance and bands (entry below).
 
-### 2026-12-09 — A new set starts with the load of the activity's last set (branch `history-load-default`, not merged)
+### 2026-12-09 — A new set starts with the load of the activity's last set (merged to `main` at Tim's go-ahead)
 **What:** Tim asked for a default that learns from past sets ("if the past three sets of any activity are one thing like body weight, then the next one should obviously be body weight unless it's changed"). Log a set (the log screen's gold button, routines, and a daily card's first Add Set) now looks at the activity's most recent set up to the day being logged. Bodyweight, a band or no load goes straight to reps or the timer with that load; a weight opens the weight screen at that weight and mode. The activity's own weight setting is used only when it has no sets yet. The reps screen's Load chip (Bodyweight / No load / Add weight) changes it in one tap. This covers both halves of Tim's rule: three bodyweight sets start the fourth as bodyweight, and a change carries forward.
 **Why:** Before this the activity's fixed setting decided, so a weighted activity done bodyweight kept opening the weight screen, and a bodyweight activity done with a belt kept skipping it.
 **How to apply:** `startingLoadFromHistory` / `openSetFromHistory` in `index.html`; check `tests/headless/load-from-history.cjs` (fails on `main`, passes here, WebKit and Chrome). Add Set on a card with sets today already followed the last set; unchanged.
@@ -87,32 +92,8 @@ The dated build diary ("Where I left off", July to 2026-10-27) and the Activity 
 
 **How to apply:** Before any push, search STATUS for "not deployed", "uncommitted" and "not committed" and correct each line the push makes untrue. Approved by Tim 2026-11-20.
 
-### 2026-10-30 — Demo data seeds three activity families
-
-**What:** `enterDemoMode` now runs `seedDemoFamilies()` after the CSV import, grouping existing demo activities into Press (Bench, Incline DB, Overhead), Vertical Pull (Pullups, Banded, Lat Pulldowns) and Squat (Squat, Leg Press, Lunges), each with variant labels. Checked headless: 3 families, 9 linked activities.
-
-**Why:** The demo had no families, so the family cards and variants sheet couldn't be checked without real data (Tim, 2026-10-27).
-
-**How to apply:** Families come from `DEMO_FAMILIES` in `index.html`, not the CSV. A demo already running keeps its old data; exit and re-enter the demo to see them. Shipped in `e05ac98`, 2026-10-30.
-
-### 2026-10-27 — The app never assigns splits or makes routines on its own
-
-**What:** No weekday split is ever assigned automatically, and no routines (Core, Other, Rest…) are pre-made. Weekday splits are set only by Tim's explicit choice in "Split assignments". System-made routines carry `auto: true` and stay hidden from the Routines list. Routine ideas live in a corner field note, not as real routines.
-
-**Why:** Tim found weekdays assigned and routines he never created ("MASSIVE pain"); legacy-template migration and import were the sources.
-
-**How to apply:** Any new code that writes `week` or creates a routine needs an explicit user action. Never seed or migrate assignments.
-
-### 2026-10-27 — Name-based split guess; gold means logged; long set rows end in "+N more"
-
-**What:** (1) Activities missing from the catalog get a keyword guess (fly/press/pushdown → push; row/curl/reverse → pull; leg/squat/calf → legs), always confirmable. (2) On the day sheet, gold marks activities logged on that date and the rail is the gold/burgundy midpoint. (3) Tim picked option D for long set lists: chips that fit one line, then "+N more" (not tappable yet).
-
-**Why:** Seated Fly got no recommendation; Tim rejected mauve checks and any wrapping of set chips.
-
-**How to apply:** Extend `guessByName` rather than the catalog for common gym names. Never wrap set chips.
-
 ### Older decisions
-Entries from 2026-09-29 to 2026-10-08 moved word for word to [`_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md`](_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md) on 2026-11-29, and the four 2026-10-14 entries (search suggestions, no rings or edge accents, Create activity button and one split row, daily card motion recipe) to [`_docs/status-archive/DECISIONS-2026-10-14.md`](_docs/status-archive/DECISIONS-2026-10-14.md) on 2026-12-09 (STATUS size limit). They still hold unless an entry here replaces them.
+Entries from 2026-09-29 to 2026-10-08 moved word for word to [`_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md`](_docs/status-archive/DECISIONS-2026-09-29-to-2026-10-08.md) on 2026-11-29, the four 2026-10-14 entries (search suggestions, no rings or edge accents, Create activity button and one split row, daily card motion recipe) to [`_docs/status-archive/DECISIONS-2026-10-14.md`](_docs/status-archive/DECISIONS-2026-10-14.md), and the 2026-10-27 / 2026-10-30 entries (app never assigns splits or makes routines; name-based split guess, gold means logged, "+N more"; demo families) to [`_docs/status-archive/DECISIONS-2026-10-27-to-2026-10-30.md`](_docs/status-archive/DECISIONS-2026-10-27-to-2026-10-30.md), all on 2026-12-09 (STATUS size limit). They still hold unless an entry here replaces them.
 
 ## Open
 

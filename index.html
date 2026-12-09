@@ -1898,6 +1898,24 @@
         }
         .log-screen-link:active { transform: scale(0.97); }
         .log-screen-link:focus-visible { outline: none; filter: brightness(1.22); }
+        /* 2026-12-09: grip in words, "+" offers for things not used yet, bands used first. */
+        .grip-line {
+            display: inline-flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; padding: 0 12px;
+            border: 0; border-radius: 12px; background: color-mix(in srgb, var(--accent) 16%, var(--bg-page));
+            color: var(--accent-soft); font: inherit; cursor: pointer; -webkit-appearance: none;
+        }
+        .grip-line-label { color: var(--text-bright); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .grip-line-change { margin-left: auto; color: var(--text-faint); font-size: 12px; font-weight: 500; }
+        .grip-add, .distance-add {
+            min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent;
+            color: var(--text-faint); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-appearance: none;
+        }
+        .distance-add { align-self: flex-start; margin: 0 0 10px; }
+        .grip-line:active, .grip-add:active, .distance-add:active, .used-band:active { transform: scale(0.97); }
+        .grip-line:focus-visible, .grip-add:focus-visible, .distance-add:focus-visible, .used-band:focus-visible { outline: none; filter: brightness(1.22); }
+        .used-bands { margin: 0 0 14px; }
+        .used-bands-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .used-band { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; color: white; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-appearance: none; }
         /* 2026-12-09: the loading choice is a visible three-way toggle (fill marks the pick; no rings or edge marks). */
         .weight-mode-toggle { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 10%, var(--bg-page)); }
         .weight-mode-option, .weight-bar-kind {
@@ -4646,6 +4664,47 @@ const startingLoadFromHistory = async (exerciseId, date) => {
   const last = sets[0];
   const kind = loadKindOfSet(last);
   return { kind, selection: kind === 'weighted' ? carryRecordedWeight(last) : kind === 'banded' ? { weight: null, weightType: 'banded', bandedColor: last.bandedColor } : { weight: null, weightType: kind } };
+};
+// 2026-12-09, Tim's rule: a logging screen shows what this activity has actually been used with.
+// Grip and distance show once used (filled in from last time) and sit behind a small "+" until then;
+// bands you've used on it are offered first. A name guess is only the first hint for an activity
+// with no sets; the user's "Don't ask" for grip still wins.
+const activityUsageFor = async (exerciseId, date) => {
+  const sets = (await dbOps.sets.getByExerciseId(exerciseId)).filter(set => set.date <= date && !isNeutralAnchorSet(set));
+  sets.sort((a, b) => b.date.localeCompare(a.date) || (b.setOrder || 0) - (a.setOrder || 0) || (b.createdAt || 0) - (a.createdAt || 0));
+  const gripSet = sets.find(set => set.gripType || set.gripWidth);
+  return {
+    exerciseId,
+    loggedSets: sets.filter(set => !isPresenceOnlySet(set)).length,
+    gripUsed: !!gripSet,
+    lastGrip: gripSet ? { gripType: gripSet.gripType || null, gripWidth: gripSet.gripWidth || null } : null,
+    distanceUsed: sets.some(set => Number.isFinite(set.distance) && set.distance > 0),
+    bands: [...new Set(sets.filter(set => set.weightType === 'banded' && set.bandedColor).map(set => set.bandedColor))].slice(0, 4)
+  };
+};
+// Grip: your "on" or "Don't ask" wins; then your history (used a grip → shown; has sets but never a
+// grip → "+ Grip"); the name guess only decides for an activity with no sets yet.
+const gripVisibleFor = (exercise, usage) => {
+  const decision = gripTrackingDecisionFor(exercise);
+  if (decision.mode === 'off' || isNeutralExercise(exercise)) return false;
+  if (decision.mode === 'on') return true;
+  if (usage?.exerciseId === exercise?.id) {
+    if (usage.gripUsed) return true;
+    if (usage.loggedSets > 0) return false;
+  }
+  return decision.show;
+};
+const gripReasonFor = (exercise, usage) => {
+  const decision = gripTrackingDecisionFor(exercise);
+  return decision.mode === 'auto' && usage?.exerciseId === exercise?.id && usage.gripUsed ? 'Shown because you’ve used a grip on this activity before.' : decision.reason;
+};
+const gripOfferFor = (exercise, usage) => !gripVisibleFor(exercise, usage) && gripTrackingModeFor(exercise) !== 'off' && !isNeutralExercise(exercise);
+const distanceVisibleFor = (exercise, usage) => {
+  if (usage?.exerciseId === exercise?.id) {
+    if (usage.distanceUsed) return true;
+    if (usage.loggedSets > 0) return false;
+  }
+  return inferMeasurementModes(exercise).includes('distance');
 };
 const isPresenceOnlySet = set => !!set?.isPresenceOnly;
 const getVisibleSets = sets => {
@@ -8449,8 +8508,12 @@ const PickerChip = ({
   className: "picker-chip-label"
 }, label));
 // Equipment belongs to the set. This menu never rewrites the activity or history.
+// Bands used on this activity, newest first, one tap each (2026-12-09).
+const UsedBandsRow = ({ bands, onPick }) => React.createElement('div', { className: 'used-bands', role: 'group', 'aria-label': 'Bands you’ve used on this activity' },
+  React.createElement('div', { className: 'section-title' }, 'Your bands'),
+  React.createElement('div', { className: 'used-bands-row' }, bands.map(band => React.createElement('button', { key: band, type: 'button', className: `used-band banded-${String(band).split(' ')[0].toLowerCase()}`, onClick: () => onPick(band) }, band))));
 const WEIGHT_MODES = [['total', 'Total'], ['bar', 'Bar + plates'], ['per-side', 'Per hand']];
-const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWeight, initialSelection = null, setNumber, unit = 'lbs', gripTrackingEnabled = false, initialGrip = null, gripLockedForDay = false, onGripChange, gripReason, onDisableGrip }) => {
+const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWeight, initialSelection = null, setNumber, unit = 'lbs', gripTrackingEnabled = false, gripOffer = false, bandsUsed = [], initialGrip = null, gripLockedForDay = false, onGripChange, gripReason, onDisableGrip }) => {
   const h = React.createElement;
   const [mode, setMode] = useState(['barbell', 'bar-custom'].includes(exercise.weightMeaning) ? 'bar' : exercise.weightMeaning === 'per-side' ? 'per-side' : 'total');
   const [barKind, setBarKind] = useState(barTypeFromExercise(exercise) || 'barbell');
@@ -8539,7 +8602,7 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
     if (!ready || isBarExercise && barWeight <= 0) return;
     onSelectWeight({ weight: value, weightType: unit, weightMeaning, ...(isBarExercise ? { barWeightAtLog: barWeight, barNameAtLog: barName } : {}) });
   };
-  const loadSheetContent = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  const loadSheetContent = /*#__PURE__*/React.createElement(React.Fragment, null, bandsUsed.length > 0 && h(UsedBandsRow, { bands: bandsUsed, onPick: bandedColor => onSelectWeight({ weight: null, weightType: 'banded', bandedColor }) }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: '6px',
@@ -8716,7 +8779,10 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
       h('div', { className: 'modal-content weight-picker-content' },
         h('div', { className: 'picker-chip-row weight-equipment-row' },
           h(PickerChip, { icon: h(IconDumbbell, { size: 32 }), iconOwnsSurface: true, compact: true, label: 'Load', isSet: false, ariaLabel: 'Change how this set is loaded', onClick: () => setOpenSheet('load') }),
-          gripTrackingEnabled && h(PickerChip, { icon: h(IconHandPlacement, { size: 32 }), iconOwnsSurface: true, compact: true, label: 'Grip', isSet: !!formatGripLabel(initialGrip), ariaLabel: formatGripLabel(initialGrip) ? `Grip: ${formatGripLabel(initialGrip)}. Tap to change.` : 'Set grip', onClick: () => setOpenSheet('grip') })
+          // Grip in words, filled in from last time; "+ Grip" until it has been used (2026-12-09).
+          gripTrackingEnabled && h('button', { type: 'button', className: 'grip-line', 'aria-label': formatGripLabel(initialGrip) ? `Grip: ${formatGripLabel(initialGrip)}. Tap to change.` : 'Set grip', onClick: () => setOpenSheet('grip') },
+            h(IconHandPlacement, { size: 26 }), h('span', { className: 'grip-line-label' }, formatGripLabel(initialGrip) || 'Grip'), h('span', { className: 'grip-line-change' }, formatGripLabel(initialGrip) ? 'change' : 'set')),
+          gripOffer && h('button', { type: 'button', className: 'grip-add', onClick: () => setOpenSheet('grip') }, '+ Grip')
         ),
         // 2026-12-09: how the set is loaded is always on screen, one tap to switch.
         h('div', { className: 'weight-mode-toggle', role: 'radiogroup', 'aria-label': 'How this set is loaded' },
@@ -8744,13 +8810,13 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
           isBarExercise && totalBelowBar && h('div', { className: 'weight-entry-hint', role: 'status' }, `That’s less than the bar alone. For a fixed barbell, tap Total.`),
           isBarExercise && barWeight <= 0 && h('div', { className: 'weight-entry-hint', role: 'status' }, 'Enter the bar’s weight above.'),
           mode === 'total' && barTypeFromExercise(exercise) && h('div', { className: 'weight-entry-hint' }, 'Total is the whole weight, bar included. Good for a fixed barbell from the rack.'),
-          lastMeasured && h('div', { className: 'weight-entry-hint' }, `Last ${formatRecordedWeight(lastMeasured)} · ${lastMeasured.date === selectedDate ? 'Today' : formatDateShort(lastMeasured.date)}`),
+          lastMeasured && h('div', { className: 'weight-entry-hint' }, `Last ${formatRecordedWeight(lastMeasured)}${formatGripLabel(lastMeasured) ? ` · ${formatGripLabel(lastMeasured)}` : ''} · ${lastMeasured.date === selectedDate ? 'Today' : formatDateShort(lastMeasured.date)}`),
           h('div', { className: 'weight-presets-heading' }, h('div', { className: 'section-title' }, isBarExercise ? 'Per side' : mode === 'per-side' ? 'Per hand' : 'Weights'), options.length > 10 && h('button', { type: 'button', className: 'weight-presets-toggle', 'aria-expanded': showAllWeightPresets, onClick: () => setShowAllWeightPresets(value => !value) }, showAllWeightPresets ? 'Fewer' : 'More')),
           h('div', { id: 'weight-preset-options', className: `weight-grid${showAllWeightPresets ? '' : ' is-quick'}` }, visibleOptions.map(value => h('button', { type: 'button', key: value, className: 'weight-btn', 'aria-label': isBarExercise ? `Use ${value} ${unit} per side, ${roundLoad(barWeight + value * 2)} ${unit} total` : `Use preset ${value} ${unit}${mode === 'per-side' ? ' each' : ''}`, disabled: !ready || isBarExercise && barWeight <= 0, onClick: () => selectMeasuredWeight(isBarExercise ? roundLoad(barWeight + value * 2) : value) }, value)))
         )
       ),
       openSheet === 'load' && h(PickerSheet, { title: 'Load', onClose: () => setOpenSheet(null) }, loadSheetContent),
-      openSheet === 'grip' && gripTrackingEnabled && h(PickerSheet, { title: 'Grip', onClose: () => setOpenSheet(null) }, h(GripInlineSelector, { embedded: true, initialGrip, onChange: onGripChange, gripReason, onDisableGrip: () => { setOpenSheet(null); if (onDisableGrip) onDisableGrip(); } }))
+      openSheet === 'grip' && (gripTrackingEnabled || gripOffer) && h(PickerSheet, { title: 'Grip', onClose: () => setOpenSheet(null) }, h(GripInlineSelector, { embedded: true, initialGrip, onChange: onGripChange, gripReason: gripTrackingEnabled ? gripReason : 'Pick one and this activity shows grip from now on.', onDisableGrip: gripTrackingEnabled ? () => { setOpenSheet(null); if (onDisableGrip) onDisableGrip(); } : undefined }))
     )
   );
 };
@@ -8789,6 +8855,8 @@ const RepPickerModal = ({
   onRequestWeight,
   setNumber,
   gripTrackingEnabled = false,
+  gripOffer = false,
+  bandsUsed = [],
   initialGrip = null,
   gripLockedForDay = false,
   onGripChange,
@@ -8850,9 +8918,9 @@ const RepPickerModal = ({
     isSet: weightType !== 'bodyweight' && weightType !== 'none',
     ariaLabel: `Load: ${displayWeight}. Tap to change.`,
     onClick: () => setOpenSheet('load')
-  }), gripTrackingEnabled && /*#__PURE__*/React.createElement(PickerChip, {
+  }), (gripTrackingEnabled || gripOffer) && /*#__PURE__*/React.createElement(PickerChip, {
     icon: /*#__PURE__*/React.createElement(IconHandPlacement, { size: 32 }),
-    label: "Grip",
+    label: gripTrackingEnabled ? formatGripLabel(initialGrip) || "Grip" : "+ Grip",
     isSet: !!formatGripLabel(initialGrip),
     iconOwnsSurface: true,
     ariaLabel: formatGripLabel(initialGrip) ? `Grip: ${formatGripLabel(initialGrip)}. Tap to change.` : 'Set grip',
@@ -8870,7 +8938,7 @@ const RepPickerModal = ({
   }, r))), openSheet === 'load' && /*#__PURE__*/React.createElement(PickerSheet, {
     title: "Load",
     onClose: () => setOpenSheet(null)
-  }, /*#__PURE__*/React.createElement("div", {
+  }, bandsUsed.length > 0 && React.createElement(UsedBandsRow, { bands: bandsUsed, onPick: bandedColor => { onChangeWeight({ weight: null, weightType: 'banded', bandedColor }); setOpenSheet(null); } }), /*#__PURE__*/React.createElement("div", {
     style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }
   }, /*#__PURE__*/React.createElement("button", {
     className: "btn btn-secondary",
@@ -8888,8 +8956,8 @@ const RepPickerModal = ({
     embedded: true,
     initialGrip: initialGrip,
     onChange: onGripChange,
-    gripReason: gripReason,
-    onDisableGrip: () => { setOpenSheet(null); onDisableGrip && onDisableGrip(); }
+    gripReason: gripTrackingEnabled ? gripReason : 'Pick one and this activity shows grip from now on.',
+    onDisableGrip: gripTrackingEnabled ? () => { setOpenSheet(null); onDisableGrip && onDisableGrip(); } : undefined
   })))));
 };
 
@@ -9268,7 +9336,8 @@ const TimedDurationModal = ({
   onSelectDuration: persistDuration,
   onChangeWeight,
   onRequestWeight,
-  distanceEnabled = false,
+  distanceEnabled: distanceShownByUse = false,
+  distanceOffer = false,
   distanceValue, setDistanceValue, distanceUnit, setDistanceUnit,
   selectedDate,
   setNumber,
@@ -9281,6 +9350,10 @@ const TimedDurationModal = ({
   pairedActivityName = null,
   onLogPresence
 }) => {
+  // Distance shows when this activity has used it (or, with no sets yet, when its name suggests it);
+  // otherwise "+ Distance" opens it for this set (2026-12-09).
+  const [distanceOpened, setDistanceOpened] = useState(false);
+  const distanceEnabled = distanceShownByUse || distanceOpened;
   const [lastDistance, setLastDistance] = useState(null);
   useEffect(() => {
     if (!distanceEnabled) return;
@@ -9795,7 +9868,7 @@ const TimedDurationModal = ({
     className: 'btn btn-secondary',
     onClick: onLogPresence,
     style: { alignSelf: 'flex-start', width: 'auto', minHeight: '52px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left' }
-  }, /*#__PURE__*/React.createElement('span', { style: { fontSize: '16px', lineHeight: 1, flexShrink: 0 } }, "¯\\_(ツ)_/¯"), /*#__PURE__*/React.createElement('span', { style: { display: 'flex', flexDirection: 'column', gap: '1px' } }, /*#__PURE__*/React.createElement('strong', { style: { fontSize: '13px' } }, 'Did some'), /*#__PURE__*/React.createElement('small', { style: { fontSize: '10px', color: 'var(--text-faint)' } }, 'No sets or reps'))), distanceEnabled && React.createElement(DistancePad, {value:distanceValue,unit:distanceUnit,onChange:setDistanceValue,onUnitChange:setDistanceUnit,lastDistance}), editMode ? /*#__PURE__*/React.createElement("div", { className: 'timer-edit-view' }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement('span', { style: { fontSize: '16px', lineHeight: 1, flexShrink: 0 } }, "¯\\_(ツ)_/¯"), /*#__PURE__*/React.createElement('span', { style: { display: 'flex', flexDirection: 'column', gap: '1px' } }, /*#__PURE__*/React.createElement('strong', { style: { fontSize: '13px' } }, 'Did some'), /*#__PURE__*/React.createElement('small', { style: { fontSize: '10px', color: 'var(--text-faint)' } }, 'No sets or reps'))), distanceEnabled ? React.createElement(DistancePad, {value:distanceValue,unit:distanceUnit,onChange:setDistanceValue,onUnitChange:setDistanceUnit,lastDistance}) : distanceOffer && !pairedActivityName && React.createElement('button', { type: 'button', className: 'distance-add', onClick: () => setDistanceOpened(true) }, '+ Distance'), editMode ? /*#__PURE__*/React.createElement("div", { className: 'timer-edit-view' }, /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       justifyContent: 'space-between',
@@ -10590,7 +10663,7 @@ const HistoryModal = ({
     const set = measured[measured.length - 1];
     const load = set.weightType === 'bodyweight' ? 'Bodyweight' : set.weightType === 'banded' ? set.bandedColor || 'Banded' : set.weight != null && set.weightType !== 'none' ? formatRecordedWeight(set) : null;
     const amount = set.reps != null ? `${set.reps} reps` : set.distance ? `${set.distance} ${set.distanceUnit || ''}`.trim() : null;
-    return `Last · ${[load, amount].filter(Boolean).join(' × ') || 'logged'} · ${formatDateShort(session.date)}`;
+    return `Last · ${[load, amount].filter(Boolean).join(' × ') || 'logged'}${formatGripLabel(set) ? ` · ${formatGripLabel(set)}` : ''} · ${formatDateShort(session.date)}`;
   })();
   useEffect(() => {
     const loadHistory = async () => {
@@ -15929,6 +16002,7 @@ function App() {
   useEffect(() => { setDistanceValue(''); setDistanceUnit('mi'); }, [selectedExercise?.id, currentDate]);
   const [selectedGrip, setSelectedGrip] = useState(null);
   const [gripLockedForDay, setGripLockedForDay] = useState(false);
+  const [activityUsage, setActivityUsage] = useState(null);
   const [previousWeight, setPreviousWeight] = useState(null);
   const [loggedSetCount, setLoggedSetCount] = useState(0);
   const [confirmation, setConfirmation] = useState(null);
@@ -16004,12 +16078,22 @@ function App() {
   const hydrateExerciseForLogging = useCallback(async exerciseLike => {
     return withNormalizedExerciseFields(await dbOps.exercises.get(exerciseLike.id) || exerciseLike);
   }, []);
+  // Grip starts at today's grip, else the last grip used on this activity on any day (2026-12-09).
   const primeGripSelection = useCallback(async exerciseLike => {
     const dayGrip = await getGripSelectionForDate(exerciseLike.id, currentDate);
-    setSelectedGrip(dayGrip);
-    setGripLockedForDay(!!dayGrip);
-    return dayGrip;
+    const usage = await activityUsageFor(exerciseLike.id, currentDate).catch(() => null);
+    if (usage) setActivityUsage(usage);
+    const startGrip = dayGrip || (gripTrackingModeFor(exerciseLike) !== 'off' ? usage?.lastGrip : null) || null;
+    setSelectedGrip(startGrip);
+    setGripLockedForDay(!!startGrip);
+    return startGrip;
   }, [currentDate]);
+  useEffect(() => {
+    if (!selectedExercise?.id) return;
+    let live = true;
+    activityUsageFor(selectedExercise.id, currentDate).then(usage => { if (live) setActivityUsage(usage); }).catch(() => {});
+    return () => { live = false; };
+  }, [selectedExercise?.id, currentDate, modal]);
   const resolveGripForSave = useCallback(async exerciseId => {
     if (selectedGrip && (selectedGrip.gripType || selectedGrip.gripWidth)) {
       return selectedGrip;
@@ -18105,11 +18189,13 @@ function App() {
     initialSelection: selectedWeight,
     setNumber: setNumber,
     unit: unit,
-    gripTrackingEnabled: shouldOfferGripTracking(selectedExercise),
+    gripTrackingEnabled: gripVisibleFor(selectedExercise, activityUsage),
+    gripOffer: gripOfferFor(selectedExercise, activityUsage),
+    bandsUsed: activityUsage?.exerciseId === selectedExercise.id ? activityUsage.bands : [],
     initialGrip: selectedGrip,
     gripLockedForDay: gripLockedForDay,
     onGripChange: grip => setSelectedGrip(grip),
-    gripReason: gripTrackingDecisionFor(selectedExercise).reason,
+    gripReason: gripReasonFor(selectedExercise, activityUsage),
     onDisableGrip: disableGripForSelectedExercise
   }), modal === 'repPicker' && selectedExercise && selectedWeight && /*#__PURE__*/React.createElement(RepPickerModal, {
     exercise: selectedExercise,
@@ -18123,11 +18209,13 @@ function App() {
     onRequestWeight: () => setModal('weightPicker', 'repPicker'),
     selectedDate: currentDate,
     setNumber: setNumber,
-    gripTrackingEnabled: shouldOfferGripTracking(selectedExercise) && (selectedExercise.weightDefault === 'bodyweight' || selectedExercise.weightDefault === 'none'),
+    gripTrackingEnabled: gripVisibleFor(selectedExercise, activityUsage) && selectedWeight.weightType !== 'lbs' && selectedWeight.weightType !== 'kg',
+    gripOffer: gripOfferFor(selectedExercise, activityUsage) && selectedWeight.weightType !== 'lbs' && selectedWeight.weightType !== 'kg',
+    bandsUsed: activityUsage?.exerciseId === selectedExercise.id ? activityUsage.bands : [],
     initialGrip: selectedGrip,
     gripLockedForDay: gripLockedForDay,
     onGripChange: grip => setSelectedGrip(grip),
-    gripReason: gripTrackingDecisionFor(selectedExercise).reason,
+    gripReason: gripReasonFor(selectedExercise, activityUsage),
     onDisableGrip: disableGripForSelectedExercise
   }), modal === 'timedDuration' && selectedExercise && selectedWeight && /*#__PURE__*/React.createElement(TimedDurationModal, {
     exercise: selectedExercise,
@@ -18140,14 +18228,17 @@ function App() {
     onChangeWeight: weightData => setSelectedWeight(weightData),
     onRequestWeight: () => setModal('weightPicker', 'timedDuration'),
     setNumber: setNumber,
-    distanceEnabled: inferMeasurementModes(selectedExercise).includes('distance'),
+    distanceEnabled: distanceVisibleFor(selectedExercise, activityUsage),
+    distanceOffer: !isNeutralExercise(selectedExercise),
     distanceValue, setDistanceValue, distanceUnit, setDistanceUnit,
     selectedDate: currentDate,
-    gripTrackingEnabled: shouldOfferGripTracking(selectedExercise) && (selectedExercise.weightDefault === 'bodyweight' || selectedExercise.weightDefault === 'none'),
+    gripTrackingEnabled: gripVisibleFor(selectedExercise, activityUsage) && selectedWeight.weightType !== 'lbs' && selectedWeight.weightType !== 'kg',
+    gripOffer: gripOfferFor(selectedExercise, activityUsage) && selectedWeight.weightType !== 'lbs' && selectedWeight.weightType !== 'kg',
+    bandsUsed: activityUsage?.exerciseId === selectedExercise.id ? activityUsage.bands : [],
     initialGrip: selectedGrip,
     gripLockedForDay: gripLockedForDay,
     onGripChange: grip => setSelectedGrip(grip),
-    gripReason: gripTrackingDecisionFor(selectedExercise).reason,
+    gripReason: gripReasonFor(selectedExercise, activityUsage),
     onDisableGrip: disableGripForSelectedExercise,
     onLogPresence: isNeutralExercise(selectedExercise) ? undefined : handleLogPresence,
     pairedActivityName: pairingExerciseId?.target?.name || pairingExerciseId?.target?.exerciseName || null

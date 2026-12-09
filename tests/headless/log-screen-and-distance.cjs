@@ -47,6 +47,9 @@ const { open } = require('./harness.cjs');
   await openPicker(); await pick('Treadmill');
   await page.locator('.log-set-hero').click(); await page.waitForTimeout(1200);
   if (await page.locator('.weight-ring-confirm').count()) { await page.locator('.weight-ring-confirm').click(); await page.waitForTimeout(1000); }
+  // Demo runs never logged a distance, so (since the 2026-12-09 usage rule) it sits behind "+ Distance".
+  check(await page.locator('.distance-add').count() === 1 && await page.locator('.distance-pad').count() === 0, 'never-used distance waits behind + Distance');
+  await page.locator('.distance-add').click(); await page.waitForTimeout(300);
   const pad = page.locator('.distance-pad');
   check(await pad.isVisible(), 'distance keypad shows');
   check(await page.locator('.distance-ruler').count() === 0, 'drag ruler is gone');
