@@ -25,6 +25,11 @@ The dated build diary ("Where I left off", July to 2026-10-27) and the Activity 
 
 ## Decisions
 
+### 2026-12-11 — Header icons and the weight screen's plate row
+**What:** The four header icons are the filled calendar, scale, speech bubble, and gear from the approved set. The weight screen is a two-row stepper (with 0.5), six 45 lb plate presets where plates are the default, and past weights four across. On this branch only; `main` is unchanged, so the live site is unchanged.
+**Why:** Tim approved the icon set ("Icons are done") and the plate pile ("This works, ship it").
+**How to apply:** `platesDefaultFor` in `index.html`. A plate tile fills the number; the check still logs it. Past-weight tiles still log in one tap. There is no stored plates flag: a bar style means plates, and a plate-machine or barbell name does too when the style is Total. Dumbbell, cable, band, and kettlebell names do not.
+
 ### 2026-12-09 — Grip, distance and bands follow how the activity has been used (merged to `main` at Tim's go-ahead)
 **What:** Tim said build all three. Grip: shows once any set of the activity had a grip, as one line in words ("Pronated · Wide · change") starting at the last grip used on any day, and the "Last" lines include it. An activity with sets but no grip ever gets a small "+ Grip"; picking one there saves it and grip shows from then on. Grip turned on by hand always shows; "Don't ask" always hides. The name guess only decides for an activity with no sets. Distance: the keypad shows once the activity has logged a distance; with sets but none, "+ Distance" opens it for that set; no sets yet falls back to the name guess. Bands: the Load sheets (weight screen and reps screen) start with "Your bands", the band names used on this activity, newest first, one tap each.
 **Why:** Tim's 2026-12-09 principle (entry above), and his ask that grip be visible and learned from past entries.

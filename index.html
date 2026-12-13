@@ -986,6 +986,19 @@
             opacity: 1;
         }
 
+        .top-nav .bodyweight-top-btn,
+        .top-nav .coach-top-btn,
+        .top-nav .settings-top-btn {
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0 0 5px;
+        }
+        .top-nav .today-jump-top-btn:has(.header-glyph) {
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 0 5px;
+        }
+
         .today-jump-top-btn span {
             color: inherit !important;
         }
@@ -1942,54 +1955,63 @@
         .weight-total-edit input::-webkit-inner-spin-button { appearance: none; }
         .weight-total-edit input:focus { outline: none; background: color-mix(in srgb, var(--accent) 35%, var(--bg-page)); }
         .weight-entry-mode { animation: timer-screen-enter 200ms cubic-bezier(0.25, 0.1, 0.25, 1); }
-        .weight-entry-label { display: block; color: var(--text-bright); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-        /* Clarity Rings own the adjustment outlines; the organic Clarity
-           Squircle frames the value. Transparent hosts keep other plates out. */
-        .weight-entry-stepper {
-            display: grid; grid-template-columns: repeat(2, minmax(40px, 1fr)) minmax(72px, 1.9fr) repeat(3, minmax(40px, 1fr));
-            align-items: center; gap: clamp(5px, 1.5vw, 10px); width: min(100%, 368px); margin: 12px 0 18px;
+        .weight-entry-label { display: block; color: var(--text-bright); font-weight: 750; font-size: calc(var(--k) * 15px); margin: calc(var(--k) * 16px) calc(var(--k) * 16px) calc(var(--k) * 10px); }
+        /* pile.html stepper: organic rings, the value spans the right of the top row, gold check on the next row. */
+        .pile-pad { padding: 0 calc(var(--k) * 16px); }
+        .pile-arow { display: grid; gap: calc(var(--k) * 8px); align-items: stretch; }
+        .pile-arow-top { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; }
+        .pile-arow-bot { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; margin-top: calc(var(--k) * 6px); align-items: start; }
+        .pile-arow-bot > .pile-k { align-self: start; justify-self: stretch; width: auto; height: auto; aspect-ratio: 1; min-width: 0; max-width: 100%; }
+        .pile-k, .pile-weight, .pile-go { position: relative; border: 0; border-radius: 0; background: transparent; padding: 0; font: inherit; }
+        .pile-k { aspect-ratio: 1; height: auto; color: var(--accent-soft); display: grid; place-items: center; font-weight: 750; font-size: calc(var(--k) * 15px); cursor: pointer; -webkit-appearance: none; }
+        .pile-k > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; color: var(--accent-soft); pointer-events: none; }
+        .pile-go > svg:not(.chk) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; color: var(--gold); pointer-events: none; }
+        .pile-k > span, .pile-weight > span, .pile-weight > small, .pile-weight > input { position: relative; }
+        .pile-k:active { transform: scale(0.95); }
+        .pile-k:focus-visible, .pile-go:focus-visible { outline: none; filter: brightness(1.22); }
+        .pile-weight { grid-row: span 2; display: flex; align-items: baseline; justify-content: center; gap: 4px; height: 100%; min-width: 0; color: var(--text-bright); font-weight: 800; font-size: calc(var(--k) * 30px); cursor: text; }
+        .pile-weight > svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent-soft); opacity: .72; pointer-events: none; }
+        .pile-weight:focus-within > svg { color: var(--text-bright); opacity: 1; }
+        .pile-weight input {
+            width: 3.2ch; margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: inherit;
+            font: inherit; font-weight: 800; text-align: center; appearance: textfield; -webkit-appearance: none;
         }
-        .weight-ring-step, .weight-ring-value {
-            position: relative; min-width: 0; min-height: 44px; padding: 0;
-            border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--accent-soft);
-        }
-        .weight-ring-step {
-            display: grid; place-items: center; width: 100%; aspect-ratio: 1;
-            font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; -webkit-appearance: none;
-        }
-        .weight-ring-step > svg, .weight-ring-value > svg {
-            position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.72;
-        }
-        .weight-ring-step > span { position: relative; }
-        .weight-ring-confirm { color: var(--gold); }
-        .weight-ring-confirm::before { content: ''; position: absolute; inset: 7%; border-radius: 50%; background: var(--gold); }
-        .weight-ring-confirm > svg { opacity: 1; }
-        .weight-ring-confirm > svg:last-child { position: relative; inset: auto; width: 55%; height: 55%; color: var(--bg-page); }
-        .weight-ring-confirm:disabled { opacity: 0.4; cursor: default; }
-        .weight-ring-step:active { transform: scale(0.95); }
-        .weight-ring-step:focus-visible { outline: none; filter: brightness(1.22); border-radius: 50%; }
-        .weight-ring-value { display: flex; align-items: center; justify-content: center; gap: 3px; height: 56px; padding: 0 4px; cursor: text; }
-        .weight-ring-value:focus-within > svg { color: var(--text-bright); opacity: 1; }
-        .weight-ring-value input {
-            position: relative; flex: 0 1 auto; min-width: 44px; max-width: 100%; min-height: 44px; margin: 0; padding: 0;
-            border: 0; border-radius: 0; outline: none; background: transparent; color: var(--text-bright);
-            font: inherit; font-size: clamp(18px, 5vw, 23px); font-weight: 700; font-variant-numeric: tabular-nums;
-            text-align: center; appearance: textfield; -webkit-appearance: none;
-        }
-        .weight-ring-value input::-webkit-inner-spin-button { appearance: none; }
-        .weight-ring-unit { position: relative; flex-shrink: 0; color: var(--text-body); font-size: 11px; font-weight: 600; }
-        @media (max-width: 350px) {
-            .weight-ring-value input { transform: translateY(-5px); }
-            .weight-ring-unit { position: absolute; left: 0; bottom: 8px; width: 100%; text-align: center; font-size: 9px; line-height: 1; pointer-events: none; }
-        }
-        .weight-equation { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0; color: var(--text-body); font-size: 13px; line-height: 1.5; }
+        .pile-weight input::-webkit-inner-spin-button { appearance: none; }
+        .pile-weight small { font-size: .45em; color: var(--text-body); font-weight: 700; }
+        .pile-gocell { display: grid; place-items: center; align-self: start; justify-self: stretch; width: 100%; min-width: 0; }
+        .pile-go { width: 100%; max-width: 100%; aspect-ratio: 1; height: auto; justify-self: stretch; color: var(--bg-page); cursor: pointer; -webkit-appearance: none; }
+        .pile-go::before { content: ''; position: absolute; inset: 7%; border-radius: 50%; background: var(--gold); }
+        .pile-go > svg.chk { position: relative; width: 55%; height: 55%; }
+        .pile-go:disabled { opacity: 0.4; cursor: default; }
+        .pile-last { margin: calc(var(--k) * 10px) calc(var(--k) * 16px) 0; color: var(--text-faint); font-size: calc(var(--k) * 13px); }
+        .pile-sec { display: flex; justify-content: space-between; align-items: baseline; margin: calc(var(--k) * 18px) calc(var(--k) * 16px) calc(var(--k) * 8px); font-size: calc(var(--k) * 11px); letter-spacing: .08em; color: var(--text-faint); font-weight: 700; }
+        .pile-sec .pile-aside { letter-spacing: 0; color: var(--accent-soft); font-size: calc(var(--k) * 12px); background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; }
+        .pile-badge { display: inline-block; background: #2c1422; color: var(--gold); border-radius: 6px; padding: 1px 6px; font-size: calc(var(--k) * 10px); margin-right: 6px; letter-spacing: .04em; }
+        .pile-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--k) * 8px); }
+        .pile-sq { position: relative; display: block; width: 100%; border: 0; padding: 0; background: transparent; color: var(--text-bright); font: inherit; cursor: pointer; -webkit-appearance: none; }
+        .pile-sq.pile-tile { height: calc(var(--k) * 92px); }
+        .pile-sq.pile-past { height: calc(var(--k) * 46px); font-weight: 750; font-size: calc(var(--k) * 17px); }
+        .pile-sq > svg.pile-plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .pile-sq .pile-art { position: absolute; top: calc(var(--k) * 6px); left: 0; right: 0; display: flex; justify-content: center; }
+        .pile-sq .pile-art svg, .pile-sq span svg { position: static; inset: auto; width: auto; height: auto; }
+        .pile-sq .pile-wt { position: absolute; top: calc(var(--k) * 42px); left: 0; right: 0; text-align: center; font-size: calc(var(--k) * 20px); font-weight: 800; line-height: 1; color: var(--text-bright); }
+        .pile-sq .pile-wt small { font-size: .55em; color: var(--text-body); margin-left: 2px; font-weight: 700; }
+        .pile-sq .pile-ct { position: absolute; bottom: calc(var(--k) * 7px); left: 0; right: 0; text-align: center; font-size: calc(var(--k) * 11px); font-weight: 700; color: var(--accent-soft); }
+        .pile-sq .pile-num { position: relative; }
+        .pile-pasts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--k) * 8px); }
+        .pile-sq:active { transform: scale(0.98); }
+        .pile-sq:disabled { opacity: 0.45; cursor: default; }
+        .pile-sq:focus-visible { outline: none; filter: brightness(1.15); }
+        .weight-equation { position: relative; display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; color: var(--text-body); font-size: 13px; line-height: 1.5; }
         .weight-equation strong { color: var(--text-bright); font-size: 17px; }
         .weight-use-button.btn { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 48px; margin: 14px 0 0; padding: 0 20px; font-size: 14px; }
         .weight-entry-hint { color: var(--text-faint); font-size: 12px; line-height: 1.5; margin-top: 8px; }
-        .weight-picker-content .weight-presets-heading { margin-top: 16px; max-width: 320px; }
+        .weight-picker-content .weight-presets-heading { margin-top: 4px; max-width: none; }
         .weight-picker-content .weight-presets-toggle { min-width: 44px; }
-        .weight-picker-content .weight-grid { max-width: 320px; gap: 6px; }
-        .weight-picker-content .weight-btn { min-height: 50px; padding: 10px 4px; }
+        .weight-side-mirror {
+            position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+        }
         @media (prefers-reduced-motion: reduce) {
             .weight-entry-mode { animation: none; }
         }
@@ -2249,6 +2271,16 @@
             min-height: 0;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
+        }
+        /* Weight screen insets scale with the phone, the way pile.html does (k = width / 320). */
+        .weight-picker-modal { --k: 1; }
+        .weight-picker-modal .weight-picker-content { padding: calc(var(--k) * 8px) 0 calc(var(--k) * 20px); }
+        .weight-picker-content > .picker-chip-row,
+        .weight-picker-content > .weight-mode-toggle,
+        .weight-picker-content > .weight-bar-kinds,
+        .weight-picker-content > .weight-bar-custom {
+            margin-left: calc(var(--k) * 16px);
+            margin-right: calc(var(--k) * 16px);
         }
 
         .modal-footer {
@@ -3481,18 +3513,44 @@ const IconFlowChart = ({
   ry: "2",
   fill: "currentColor"
 }));
-const IconChat = ({
-  size,
-  style
-}) => /*#__PURE__*/React.createElement(Icon, {
-  size: size,
-  style: style
+// Approved header icons, lifted from icons-v4.html (the PROPOSED row).
+// Width factors and the bottom shifts are that file's fitWidths and alignRow.
+const APPROVED_NAV = '#221018';
+const APPROVED_DEEP = '#1a0a12';
+const HEADER_CAL_S = 34;
+const HEADER_BODY = HEADER_CAL_S * 18 / 24;
+const HEADER_SCALE_S = HEADER_BODY * 24 / 20;
+const HEADER_CHAT_S = HEADER_BODY * 24 / 18;
+const HEADER_GEAR_S = HEADER_BODY * 24 / 18.025;
+const HEADER_SCALE_INSET = HEADER_SCALE_S * (2 / 24);
+const headerBodyShift = (box, fromBottom) => box * (fromBottom / 24) - HEADER_SCALE_INSET;
+const headerGlyphStyle = top => ({ display: 'block', position: 'relative', flex: 'none', overflow: 'visible', top });
+const IconChat = () => /*#__PURE__*/React.createElement("svg", {
+  className: "header-glyph",
+  width: HEADER_CHAT_S * (52 / 56),
+  height: HEADER_CHAT_S,
+  viewBox: "0 0 24 24",
+  preserveAspectRatio: "none",
+  "aria-hidden": "true",
+  focusable: "false",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  style: headerGlyphStyle(headerBodyShift(HEADER_CHAT_S, 4))
 }, /*#__PURE__*/React.createElement("path", {
-  d: "M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"
+  d: "M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z",
+  fill: "currentColor",
+  stroke: "currentColor",
+  strokeWidth: "2"
 }), /*#__PURE__*/React.createElement("path", {
-  d: "M8 9h8"
+  d: "M8 9h8",
+  fill: "none",
+  stroke: APPROVED_DEEP,
+  strokeWidth: "2"
 }), /*#__PURE__*/React.createElement("path", {
-  d: "M8 13h5"
+  d: "M8 13h5",
+  fill: "none",
+  stroke: APPROVED_DEEP,
+  strokeWidth: "2"
 }));
 const IconClock = ({
   size,
@@ -3629,25 +3687,22 @@ const IconSettings = ({
   d: "M15.5227 12C15.5227 13.6569 14.1694 15 12.4999 15C10.8304 15 9.47705 13.6569 9.47705 12C9.47705 10.3431 10.8304 9 12.4999 9C14.1694 9 15.5227 10.3431 15.5227 12Z",
   fill: "var(--top-nav-surface)"
 }));
-const IconSetGauge = ({
-  size,
-  style
-}) => /*#__PURE__*/React.createElement("svg", {
-  width: size,
-  height: size,
-  viewBox: "-6 -6 140 140",
-  fill: "currentColor",
+const IconSetGauge = () => /*#__PURE__*/React.createElement("svg", {
+  className: "header-glyph",
+  width: HEADER_GEAR_S,
+  height: HEADER_GEAR_S,
+  viewBox: "0 0 24 24",
   "aria-hidden": "true",
-  style: { display: 'block', ...style }
+  focusable: "false",
+  style: headerGlyphStyle(headerBodyShift(HEADER_GEAR_S, 2.95))
 }, /*#__PURE__*/React.createElement("path", {
-  d: "m39.618 29.759l-2.832-9.175c-.833-2.32-.525-2.973 1.795-3.805l15.052-5.402c2.32-.833 2.973-.525 3.805 1.795l3.617 8.884M22.515 61.246l-8.939-3.506c-2.333-.795-2.651-1.443-1.856-3.776l5.161-15.136c.795-2.333 1.443-2.651 3.776-1.856l9.201 2.711M36.47 94.249l-8.314 4.803c-2.076 1.328-2.781 1.173-4.109-.903l-8.617-13.473c-1.328-2.076-1.173-2.781.903-4.109l7.856-5.503M70.974 103.92l-1.429 9.495c-.256 2.451-.817 2.906-3.268 2.65l-15.905-1.663c-2.451-.256-2.906-.817-2.65-3.268l.595-9.573M100.04 82.964l6.533 7.037c1.75 1.729 1.763 2.451.034 4.207l-11.216 11.399c-1.729 1.757-2.451 1.763-4.207.034l-7.114-6.434M101.79 47.174l9.575-.72c2.447-.296 3.015.15 3.311 2.597l1.919 15.876c.296 2.447-.15 3.015-2.597 3.311l-9.466 1.55M74.892 23.497l5.406-7.935c1.294-2.098 1.997-2.264 4.094-.97l13.609 8.398c2.098 1.294 2.264 1.997.97 4.094l-4.689 8.367M77.997 58.346c2.775 7.733-1.244 16.251-8.977 19.027s-16.251-1.244-19.027-8.977c-2.775-7.733 1.244-16.251 8.977-19.027 7.733-2.775 16.251 1.244 19.027 8.977zm15.927-5.716c-5.967-16.626-24.281-25.267-40.907-19.3s-25.267 24.281-19.3 40.907 24.281 25.267 40.907 19.3 25.266-24.281 19.3-40.907zm2.625-.942c6.487 18.076-2.908 37.988-20.983 44.475-18.076 6.487-37.988-2.908-44.475-20.983s2.908-37.988 20.983-44.475 37.988 2.907 44.475 20.983zm-46.736-27.284c-21.459 7.701-32.612 31.34-24.911 52.799s31.34 32.612 52.799 24.911 32.612-31.34 24.911-52.799-31.34-32.612-52.799-24.911z"
-}), /*#__PURE__*/React.createElement("circle", { cx: "64", cy: "64", r: "33.2", fill: "none", stroke: "var(--top-nav-surface)", strokeWidth: "5" }), /*#__PURE__*/React.createElement("circle", {
-  cx: "64",
-  cy: "64",
-  r: "18",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: "6"
+  fill: "currentColor",
+  d: "M10.3 4.3c.4-1.7 2.9-1.7 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.3a1.7 1.7 0 0 0 1 2.6c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.6c-.9-1.5.8-3.3 2.4-2.4a1.7 1.7 0 0 0 2.6-1z"
+}), /*#__PURE__*/React.createElement("circle", {
+  cx: "12",
+  cy: "12",
+  r: "2.5",
+  fill: APPROVED_NAV
 }));
 const IconMasterReaderSearch = ({ size = 32, className }) => /*#__PURE__*/React.createElement("svg", {
   className,
@@ -3718,49 +3773,40 @@ const IconScale = ({
   strokeLinecap: "round",
   strokeLinejoin: "round"
 }));
-const IconCalendar = ({
-  size,
-  style
-}) => /*#__PURE__*/React.createElement("svg", {
-  width: size,
-  height: size,
+const IconCalendar = () => /*#__PURE__*/React.createElement("svg", {
+  className: "header-glyph",
+  width: HEADER_CAL_S,
+  height: HEADER_CAL_S,
   viewBox: "0 0 24 24",
-  fill: "none",
-  xmlns: "http://www.w3.org/2000/svg",
   "aria-hidden": "true",
-  style: {
-    display: 'block',
-    ...style
-  }
+  focusable: "false",
+  style: headerGlyphStyle(headerBodyShift(HEADER_CAL_S, 3))
 }, /*#__PURE__*/React.createElement("path", {
-  fillRule: "evenodd",
-  clipRule: "evenodd",
-  d: "M8 1C8.55229 1 9 1.44772 9 2V3.00228C9.29723 2.99999 9.61798 3 9.96449 3H14.0355C14.382 3 14.7028 2.99999 15 3.00228V2C15 1.44772 15.4477 1 16 1C16.5523 1 17 1.44772 17 2V3.12459C17.3192 3.17902 17.621 3.25947 17.9134 3.3806C19.1386 3.88807 20.1119 4.86144 20.6194 6.08658C20.8305 6.59628 20.9181 7.13456 20.9596 7.74331C21 8.33531 21 9.06272 21 9.96448V13.6035C21 14.7056 21 15.5944 20.9403 16.3138C20.8788 17.0547 20.7487 17.7049 20.4371 18.3049C19.9627 19.2181 19.2181 19.9627 18.3049 20.4371C17.7049 20.7487 17.0547 20.8788 16.3138 20.9403C15.5944 21 14.7056 21 13.6035 21H10.3965C9.29444 21 8.40557 21 7.68616 20.9403C6.94535 20.8788 6.29513 20.7487 5.69513 20.4371C4.78191 19.9627 4.03731 19.2181 3.56293 18.3049C3.25126 17.7049 3.12125 17.0547 3.05972 16.3138C2.99998 15.5944 2.99999 14.7058 3 13.6035V9.96449C2.99999 9.06273 2.99999 8.33531 3.04038 7.74331C3.08191 7.13456 3.16948 6.59628 3.3806 6.08658C3.88807 4.86144 4.86144 3.88807 6.08658 3.3806C6.37901 3.25947 6.68085 3.17902 7 3.12459V2C7 1.44772 7.44772 1 8 1ZM7 5.17476C6.94693 5.19142 6.89798 5.20929 6.85195 5.22836C6.11687 5.53284 5.53284 6.11687 5.22836 6.85195C5.135 7.07733 5.07033 7.37254 5.03574 7.87945C5.01452 8.19046 5.0059 8.55351 5.00239 9H18.9976C18.9941 8.55351 18.9855 8.19046 18.9643 7.87945C18.9297 7.37254 18.865 7.07733 18.7716 6.85195C18.4672 6.11687 17.8831 5.53284 17.1481 5.22836C17.102 5.20929 17.0531 5.19142 17 5.17476V6C17 6.55228 16.5523 7 16 7C15.4477 7 15 6.55228 15 6V5.00239C14.7059 5.00009 14.3755 5 14 5H10C9.62448 5 9.29413 5.00009 9 5.00239V6C9 6.55228 8.55229 7 8 7C7.44772 7 7 6.55228 7 6V5.17476ZM19 11H5V13.56C5 14.7158 5.0008 15.5214 5.05286 16.1483C5.10393 16.7632 5.19909 17.116 5.33776 17.3829C5.62239 17.9309 6.06915 18.3776 6.61708 18.6622C6.88403 18.8009 7.23678 18.8961 7.85168 18.9471C8.47856 18.9992 9.28423 19 10.44 19H13.56C14.7158 19 15.5214 18.9992 16.1483 18.9471C16.7632 18.8961 17.116 18.8009 17.3829 18.6622C17.9309 18.3776 18.3776 17.9309 18.6622 17.3829C18.8009 17.116 18.8961 16.7632 18.9471 16.1483C18.9992 15.5214 19 14.7158 19 13.56V11ZM13 16C13 15.4477 13.4477 15 14 15H16C16.5523 15 17 15.4477 17 16C17 16.5523 16.5523 17 16 17H14C13.4477 17 13 16.5523 13 16Z",
-  fill: "currentColor"
-}));
-const IconBodyweight = ({
-  size,
-  style
-}) => /*#__PURE__*/React.createElement(Icon, {
-  size: size,
-  style: style,
-  stroke: "none",
-  viewBox: "0 0 24 24"
-}, /*#__PURE__*/React.createElement("path", {
-  d: "M10 22H14C19 22 21 20 21 15V9C21 4 19 2 14 2H10C5 2 3 4 3 9V15C3 20 5 22 10 22Z",
-  fill: "var(--top-nav-surface)",
-  stroke: "currentColor",
-  strokeWidth: "1.5",
-  strokeLinecap: "round",
-  strokeLinejoin: "round"
+  fill: "currentColor",
+  d: "M8 1C8.55229 1 9 1.44772 9 2V3.00228C9.29723 2.99999 9.61798 3 9.96449 3H14.0355C14.382 3 14.7028 2.99999 15 3.00228V2C15 1.44772 15.4477 1 16 1C16.5523 1 17 1.44772 17 2V3.12459C17.3192 3.17902 17.621 3.25947 17.9134 3.3806C19.1386 3.88807 20.1119 4.86144 20.6194 6.08658C20.8305 6.59628 20.9181 7.13456 20.9596 7.74331C21 8.33531 21 9.06272 21 9.96448V13.6035C21 14.7056 21 15.5944 20.9403 16.3138C20.8788 17.0547 20.7487 17.7049 20.4371 18.3049C19.9627 19.2181 19.2181 19.9627 18.3049 20.4371C17.7049 20.7487 17.0547 20.8788 16.3138 20.9403C15.5944 21 14.7056 21 13.6035 21H10.3965C9.29444 21 8.40557 21 7.68616 20.9403C6.94535 20.8788 6.29513 20.7487 5.69513 20.4371C4.78191 19.9627 4.03731 19.2181 3.56293 18.3049C3.25126 17.7049 3.12125 17.0547 3.05972 16.3138C2.99998 15.5944 2.99999 14.7058 3 13.6035V9.96449C2.99999 9.06273 2.99999 8.33531 3.04038 7.74331C3.08191 7.13456 3.16948 6.59628 3.3806 6.08658C3.88807 4.86144 4.86144 3.88807 6.08658 3.3806C6.37901 3.25947 6.68085 3.17902 7 3.12459V2C7 1.44772 7.44772 1 8 1Z"
 }), /*#__PURE__*/React.createElement("path", {
-  d: "M17.25 8.28992C14.26 5.62992 9.74 5.62992 6.75 8.28992L8.93 11.7899C10.68 10.2299 13.32 10.2299 15.07 11.7899L17.25 8.28992Z",
-  fill: "var(--top-nav-surface)",
-  stroke: "currentColor",
-  strokeWidth: "1.8",
-  strokeLinecap: "round",
-  strokeLinejoin: "round"
+  fill: APPROVED_NAV,
+  d: "M7 5.17476C6.94693 5.19142 6.89798 5.20929 6.85195 5.22836C6.11687 5.53284 5.53284 6.11687 5.22836 6.85195C5.135 7.07733 5.07033 7.37254 5.03574 7.87945C5.01452 8.19046 5.0059 8.55351 5.00239 9H18.9976C18.9941 8.55351 18.9855 8.19046 18.9643 7.87945C18.9297 7.37254 18.865 7.07733 18.7716 6.85195C18.4672 6.11687 17.8831 5.53284 17.1481 5.22836C17.102 5.20929 17.0531 5.19142 17 5.17476V6C17 6.55228 16.5523 7 16 7C15.4477 7 15 6.55228 15 6V5.00239C14.7059 5.00009 14.3755 5 14 5H10C9.62448 5 9.29413 5.00009 9 5.00239V6C9 6.55228 8.55229 7 8 7C7.44772 7 7 6.55228 7 6V5.17476Z"
 }));
+const IconBodyweight = ({ size } = {}) => {
+  const height = size || HEADER_SCALE_S;
+  return /*#__PURE__*/React.createElement("svg", {
+    className: "header-glyph",
+    width: height * (52 / 47),
+    height: height,
+    viewBox: "0 0 24 24",
+    preserveAspectRatio: "none",
+    "aria-hidden": "true",
+    focusable: "false",
+    style: headerGlyphStyle(0)
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M10 22H14C19 22 21 20 21 15V9C21 4 19 2 14 2H10C5 2 3 4 3 9V15C3 20 5 22 10 22Z",
+    fill: "currentColor"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M17.25 8.28992C14.26 5.62992 9.74 5.62992 6.75 8.28992L8.93 11.7899C10.68 10.2299 13.32 10.2299 15.07 11.7899L17.25 8.28992Z",
+    fill: APPROVED_NAV
+  }));
+};
 const IconChevronDown = ({
   size,
   style
@@ -4919,6 +4965,84 @@ const barTypeFromExercise = exercise => {
   if (exercise?.weightMeaning === 'bar-custom') return exercise?.barName === 'EZ bar' ? 'ez' : 'custom';
   if (exercise?.weightMeaning === 'barbell') return 'barbell';
   return null;
+};
+// There is no stored "uses plates" flag. A bar style (barbell / custom bar) is
+// the create-activity choice that means plates. Per hand is dumbbells, so no.
+// "Total" is shared by plate machines, pin machines and cables, and the demo
+// seed never stored a weight style, so the name breaks that tie: plate-loaded
+// machines Tim named, plus the usual barbell lifts. A dumbbell / cable / band /
+// kettlebell word in the name wins over a lift word ("dumbbell bench press").
+const platesDefaultFor = exercise => {
+  const meaning = exercise?.weightMeaning;
+  if (meaning === 'per-side') return false;
+  if (meaning === 'barbell' || meaning === 'bar-custom') return true;
+  const name = String(exercise?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!name) return false;
+  if (/\b(dumbbell|kettlebell|cable|band|bands|banded|goblet|pistol|sissy)\b/.test(name) || /\b(db|kb)\b/.test(name)) return false;
+  if (/\b(leg press|hack squat|smith|glute drive|belt squat|pendulum|plate loaded|sled)\b/.test(name)) return true;
+  if (/\b(barbell|bench|squat|deadlift|romanian|good morning|overhead press|military press|hip thrust|power clean|clean|snatch|pendlay|ez bar|trap bar)\b/.test(name)) return true;
+  return false;
+};
+// Plate drawings copied from pile.html. Geometry is in the k=1 viewBox; CSS scales
+// the svg by --k so a 390-wide phone is the same picture as the 320 mockup, larger.
+const PileDiagram = ({ count, kind }) => {
+  const h = React.createElement;
+  const n = count;
+  const frame = (W, H, art, nodes) => h('svg', {
+    className: 'pile-diagram', 'data-plate-art': art, viewBox: `0 0 ${W} ${H}`,
+    style: { width: `calc(var(--k) * ${W}px)`, height: `calc(var(--k) * ${H}px)`, display: 'block', overflow: 'visible' },
+    'aria-hidden': 'true', focusable: 'false'
+  }, nodes);
+  if (kind === 'bar') {
+    const W = 64, H = 26, t = n > 6 ? 2.4 : 3.2, gap = n > 6 ? 1.1 : 1.6, ph = 22;
+    const left = Math.floor(n / 2), right = n - left;
+    const plates = [];
+    const draw = (c, side) => {
+      for (let i = 0; i < c; i++) {
+        const x = side < 0 ? W / 2 - 7 - (i + 1) * t - i * gap : W / 2 + 7 + i * (t + gap);
+        plates.push(h('rect', { key: `${side}${i}`, x, y: (H - ph) / 2, width: t, height: ph, rx: 1.4, fill: '#8b3a62', stroke: '#c77da0', strokeWidth: 0.7 }));
+      }
+    };
+    draw(left, -1); draw(right, 1);
+    return frame(W, H, 'bar', [h('rect', { key: 'bar', x: 0, y: H / 2 - 1.3, width: W, height: 2.6, rx: 1.3, fill: '#8a6a78' }), plates]);
+  }
+  const W = 64, H = 28;
+  const D = n <= 2 ? 24 : n <= 4 ? 21 : n <= 6 ? 18 : 16;
+  const R = D / 2;
+  const step = D * (n <= 2 ? 0.62 : n <= 4 ? 0.5 : 0.42);
+  const total = D + (n - 1) * step;
+  const x0 = (W - total) / 2 + R;
+  const nodes = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const cx = x0 + i * step;
+    const cy = H / 2 + (i % 2 ? 0.6 : -0.4);
+    nodes.push(h('circle', { key: 'p' + i, cx, cy, r: R, fill: i === 0 ? '#8b3a62' : '#6e2f50', stroke: '#c77da0', strokeWidth: 0.8 }));
+    if (i === 0) nodes.push(h('circle', { key: 'hole', cx, cy, r: R * 0.22, fill: '#1a0a12' }));
+  }
+  return frame(W, H, 'pile', nodes);
+};
+const MockSquircle = ({ radiusScale, fill, stroke, strokeWidth }) => {
+  const ref = useRef(null);
+  const [geom, setGeom] = useState(null);
+  React.useLayoutEffect(() => {
+    const host = ref.current && ref.current.parentElement;
+    if (!host) return;
+    const draw = () => {
+      const rect = host.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width * 100) / 100);
+      const h = Math.max(1, Math.round(rect.height * 100) / 100);
+      const k = parseFloat(getComputedStyle(host).getPropertyValue('--k')) || 1;
+      setGeom({ w, h, d: fixedCornerSquirclePath(w, h, radiusScale * k) });
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [radiusScale]);
+  return React.createElement('svg', {
+    ref, className: 'pile-plate', viewBox: geom ? `0 0 ${geom.w} ${geom.h}` : '0 0 1 1',
+    preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false'
+  }, React.createElement('path', { d: geom ? geom.d : '', fill, stroke: stroke || 'none', strokeWidth: stroke ? strokeWidth : undefined }));
 };
 const GRIP_NAME_TOKENS = ['pulldown', 'pull down', 'row', 'rows', 'pullup', 'pullups', 'pull up', 'chinup', 'chin up', 'curl', 'curls', 'grip', 'hang', 'farmer', 'farmers', 'carry', 'deadlift', 'shrug', 'shrugs', 'face pull'];
 // Whole-word matching: "lateral" must not match "lat", "narrow" must not match "row".
@@ -8529,6 +8653,16 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
   const [showAllWeightPresets, setShowAllWeightPresets] = useState(false);
   const [totalDraft, setTotalDraft] = useState(null);
   const [openSheet, setOpenSheet] = useState(null);
+  const modalRef = useRef(null);
+  React.useLayoutEffect(() => {
+    const el = modalRef.current;
+    if (!el) return;
+    const apply = () => el.style.setProperty('--k', String(el.getBoundingClientRect().width / 320));
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const isBarExercise = mode === 'bar';
   const barWeight = barKind === 'barbell' ? unit === 'kg' ? 20 : 45 : barKind === 'ez' ? unit === 'kg' ? 9.1 : 20 : Math.max(0, Number(customBarWeight) || 0);
   const barName = barKind === 'ez' ? 'EZ bar' : barKind === 'barbell' ? 'Barbell' : 'Custom bar';
@@ -8602,6 +8736,27 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
     if (!ready || isBarExercise && barWeight <= 0) return;
     onSelectWeight({ weight: value, weightType: unit, weightMeaning, ...(isBarExercise ? { barWeightAtLog: barWeight, barNameAtLog: barName } : {}) });
   };
+  const platesDefault = platesDefaultFor(exercise);
+  const plateSize = unit === 'kg' ? 20 : 45;
+  const platePresets = [1, 2, 4, 6, 8, 10].map(count => ({ count, total: roundLoad(count * plateSize) }));
+  // The rings change the number on screen. In bar mode that number is the total,
+  // and the plates per side follow, same as typing the total.
+  const nudgeDisplayed = amount => {
+    if (isBarExercise) {
+      setTotalDraft(null);
+      setSideWeight(roundLoad(Math.max(0, weight + amount - barWeight) / 2));
+    } else applyStepperValue(stepperValue + amount);
+  };
+  const applyPlateTotal = total => {
+    if (!ready) return;
+    if (isBarExercise) {
+      setTotalDraft(total < barWeight ? String(total) : null);
+      setSideWeight(roundLoad(Math.max(0, total - barWeight) / 2));
+    } else if (mode === 'per-side') setHandWeight(total);
+    else setFixedWeight(total);
+  };
+  const stepLabel = amount => amount < 0 ? `\u2212${Math.abs(amount)}` : `+${amount}`;
+  const displayedWeight = isBarExercise ? totalDraft ?? weight : stepperValue;
   const loadSheetContent = /*#__PURE__*/React.createElement(React.Fragment, null, bandsUsed.length > 0 && h(UsedBandsRow, { bands: bandsUsed, onPick: bandedColor => onSelectWeight({ weight: null, weightType: 'banded', bandedColor }) }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
@@ -8773,8 +8928,12 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
       });
     }
   }, "Use ", bandedCustomName)));
+  const weightField = isBarExercise
+    ? h('input', { id: 'set-total-input', type: 'number', inputMode: 'decimal', min: '0', step: '0.5', 'aria-label': `Total weight in ${unit}; plates per side follow`, value: displayedWeight === 0 ? '0' : displayedWeight, style: { width: `${Math.max(2, String(displayedWeight).length)}ch` }, onFocus: event => { setTotalDraft(String(weight)); event.target.select(); }, onChange: event => applyTypedTotal(event.target.value), onBlur: () => setTotalDraft(null), onKeyDown: event => { if (event.key === 'Enter') event.currentTarget.blur(); }, disabled: !ready || barWeight <= 0 })
+    : h('input', { id: 'set-weight-input', type: 'number', inputMode: 'decimal', min: '0', step: '0.1', value: displayedWeight === 0 ? '0' : displayedWeight, style: { width: `${Math.max(2, String(displayedWeight).length)}ch` }, onFocus: event => event.target.select(), onChange: event => applyStepperValue(event.target.value), disabled: !ready });
+  const stepKey = amount => h('button', { key: amount, className: 'pile-k', type: 'button', 'aria-label': `${amount < 0 ? 'Subtract' : 'Add'} ${Math.abs(amount)} ${unit}`, onClick: () => nudgeDisplayed(amount) }, h(IconClarityRing, { size: '100%', stretch: true }), h('span', null, stepLabel(amount)));
   return h('div', { className: 'modal-overlay', onClick: () => onSelectWeight(null) },
-    h('div', { className: 'modal weight-picker-modal', onClick: event => event.stopPropagation() },
+    h('div', { className: 'modal weight-picker-modal', ref: modalRef, onClick: event => event.stopPropagation() },
       h('div', { className: 'modal-header', ...makeSwipeDownHandlers(() => onSelectWeight(null)) }, h('h2', null, exercise.name, ' — Set ', setNumber || 1), h('button', { className: 'close-btn', 'aria-label': 'Close', onClick: () => onSelectWeight(null) }, h(IconX, { size: 20 }))),
       h('div', { className: 'modal-content weight-picker-content' },
         h('div', { className: 'picker-chip-row weight-equipment-row' },
@@ -8791,28 +8950,42 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
           [['barbell', `${unit === 'kg' ? 20 : 45} ${unit} bar`], ['ez', `EZ · ${unit === 'kg' ? 9.1 : 20}`], ['custom', barKind === 'custom' && Number(customBarWeight) > 0 ? `Other · ${roundLoad(customBarWeight)}` : 'Other bar']].map(([value, label]) => h('button', { key: value, type: 'button', role: 'radio', 'aria-checked': barKind === value, className: `weight-bar-kind${barKind === value ? ' is-selected' : ''}`, onClick: () => setBarKind(value) }, label))),
         isBarExercise && barKind === 'custom' && h('label', { className: 'weight-bar-custom' }, `Bar weight (${unit})`, h('input', { type: 'number', inputMode: 'decimal', min: '0.1', step: '0.1', placeholder: unit === 'kg' ? '10' : '25', value: customBarWeight, onFocus: event => event.target.select(), onChange: event => setCustomBarWeight(event.target.value) })),
         h('div', { key: mode, className: 'weight-entry-mode' },
-          h('label', { className: 'weight-entry-label', htmlFor: 'set-weight-input' }, isBarExercise ? `Plates on each side (${unit})` : mode === 'per-side' ? `Weight in each hand (${unit})` : `Total weight (${unit})`),
-          h('div', { className: 'weight-entry-stepper' },
-            [-5, -1].map(amount => h('button', { key: amount, className: 'weight-ring-step', type: 'button', 'aria-label': `Subtract ${Math.abs(amount)} ${unit}${isBarExercise ? ' per side' : ''}`, onClick: () => applyStepperValue(stepperValue + amount) }, h(IconClarityRing, { size: '100%' }), h('span', null, amount))),
-            h('label', { className: 'weight-ring-value', htmlFor: 'set-weight-input' },
-              h(IconClaritySquircle),
-              h('input', { id: 'set-weight-input', type: 'number', inputMode: 'decimal', min: '0', step: '0.1', value: stepperValue === 0 ? '0' : stepperValue, style: { width: `${Math.max(1, String(stepperValue).length)}ch` }, onFocus: event => event.target.select(), onChange: event => applyStepperValue(event.target.value), disabled: !ready }),
-              h('span', { className: 'weight-ring-unit', 'aria-hidden': true }, unit)
+          h('div', { className: 'weight-entry-label' }, h('span', { className: 'pile-badge' }, 'A'), mode === 'per-side' ? `Weight in each hand (${unit})` : `Total weight (${unit})`),
+          h('div', { className: 'pile-pad' },
+            h('div', { className: 'pile-arow pile-arow-top' },
+              [-0.5, -1, -5].map(stepKey),
+              h('label', { className: 'pile-weight', htmlFor: isBarExercise ? 'set-total-input' : 'set-weight-input' },
+                h(IconClaritySquircle),
+                weightField,
+                h('small', null, unit))
             ),
-            [1, 5].map(amount => h('button', { key: amount, className: 'weight-ring-step', type: 'button', 'aria-label': `Add ${amount} ${unit}${isBarExercise ? ' per side' : ''}`, onClick: () => applyStepperValue(stepperValue + amount) }, h(IconClarityRing, { size: '100%' }), h('span', null, `+${amount}`))),
-            h('button', { type: 'button', className: 'weight-ring-step weight-ring-confirm', disabled: !ready || isBarExercise && barWeight <= 0, 'aria-label': `Use ${weight} ${unit}${isBarExercise ? ' total' : mode === 'per-side' ? ' each' : ''}`, onClick: () => selectMeasuredWeight(weight) }, h(IconClarityRing, { size: '100%' }), h(IconCheck, { size: 22 }))
+            h('div', { className: 'pile-arow pile-arow-bot' },
+              [0.5, 1, 5].map(stepKey),
+              h('div', { className: 'pile-gocell' },
+                h('button', { type: 'button', className: 'pile-go', disabled: !ready || isBarExercise && barWeight <= 0, 'aria-label': `Use ${weight} ${unit}${isBarExercise ? ' total' : mode === 'per-side' ? ' each' : ''}`, onClick: () => selectMeasuredWeight(weight) }, h(IconClarityRing, { size: '100%', stretch: true }), h(IconCheck, { size: 22, className: 'chk' })))
+            )
           ),
-          isBarExercise && h('div', { className: 'weight-equation' },
+          isBarExercise && h('div', { className: 'weight-equation pile-pad' },
             h('span', { 'aria-live': 'polite' }, `${barWeight} ${unit} ${barName.toLowerCase()} + ${sideWeight} ${unit} × 2`),
-            h('label', { className: 'weight-total-edit' }, '= ',
-              h('input', { type: 'number', inputMode: 'decimal', min: '0', step: '0.5', 'aria-label': `Total weight in ${unit}; plates per side follow`, value: totalDraft ?? weight, style: { width: `${Math.max(2, String(totalDraft ?? weight).length) + 1}ch` }, disabled: !ready || barWeight <= 0, onFocus: event => { setTotalDraft(String(weight)); event.target.select(); }, onChange: event => applyTypedTotal(event.target.value), onBlur: () => setTotalDraft(null), onKeyDown: event => { if (event.key === 'Enter') event.currentTarget.blur(); } }),
-              ` ${unit} total`)),
-          isBarExercise && totalBelowBar && h('div', { className: 'weight-entry-hint', role: 'status' }, `That’s less than the bar alone. For a fixed barbell, tap Total.`),
-          isBarExercise && barWeight <= 0 && h('div', { className: 'weight-entry-hint', role: 'status' }, 'Enter the bar’s weight above.'),
-          mode === 'total' && barTypeFromExercise(exercise) && h('div', { className: 'weight-entry-hint' }, 'Total is the whole weight, bar included. Good for a fixed barbell from the rack.'),
-          lastMeasured && h('div', { className: 'weight-entry-hint' }, `Last ${formatRecordedWeight(lastMeasured)}${formatGripLabel(lastMeasured) ? ` · ${formatGripLabel(lastMeasured)}` : ''} · ${lastMeasured.date === selectedDate ? 'Today' : formatDateShort(lastMeasured.date)}`),
-          h('div', { className: 'weight-presets-heading' }, h('div', { className: 'section-title' }, isBarExercise ? 'Per side' : mode === 'per-side' ? 'Per hand' : 'Weights'), options.length > 10 && h('button', { type: 'button', className: 'weight-presets-toggle', 'aria-expanded': showAllWeightPresets, onClick: () => setShowAllWeightPresets(value => !value) }, showAllWeightPresets ? 'Fewer' : 'More')),
-          h('div', { id: 'weight-preset-options', className: `weight-grid${showAllWeightPresets ? '' : ' is-quick'}` }, visibleOptions.map(value => h('button', { type: 'button', key: value, className: 'weight-btn', 'aria-label': isBarExercise ? `Use ${value} ${unit} per side, ${roundLoad(barWeight + value * 2)} ${unit} total` : `Use preset ${value} ${unit}${mode === 'per-side' ? ' each' : ''}`, disabled: !ready || isBarExercise && barWeight <= 0, onClick: () => selectMeasuredWeight(isBarExercise ? roundLoad(barWeight + value * 2) : value) }, value)))
+            h('input', { id: 'set-weight-input', className: 'weight-side-mirror', type: 'number', inputMode: 'decimal', 'aria-hidden': true, tabIndex: -1, value: stepperValue === 0 ? '0' : stepperValue, onChange: event => applyStepperValue(event.target.value) })),
+          isBarExercise && totalBelowBar && h('div', { className: 'weight-entry-hint pile-pad', role: 'status' }, `That’s less than the bar alone. For a fixed barbell, tap Total.`),
+          isBarExercise && barWeight <= 0 && h('div', { className: 'weight-entry-hint pile-pad', role: 'status' }, 'Enter the bar’s weight above.'),
+          mode === 'total' && barTypeFromExercise(exercise) && h('div', { className: 'weight-entry-hint pile-pad' }, 'Total is the whole weight, bar included. Good for a fixed barbell from the rack.'),
+          lastMeasured && h('div', { className: 'pile-last' }, `Last ${formatRecordedWeight(lastMeasured)}${formatGripLabel(lastMeasured) ? ` · ${formatGripLabel(lastMeasured)}` : ''} · ${lastMeasured.date === selectedDate ? 'Today' : formatDateShort(lastMeasured.date)}`),
+          platesDefault && h('div', { className: 'pile-sec' },
+            h('span', null, h('span', { className: 'pile-badge' }, 'B'), `PLATES \u00b7 ${plateSize} ${unit === 'kg' ? 'KG' : 'LB'}`),
+            h('span', { className: 'pile-aside' }, 'tap to set')),
+          platesDefault && h('div', { className: 'pile-pad pile-tiles' }, platePresets.map(preset => h('button', { type: 'button', key: preset.count, className: 'pile-sq pile-tile', 'aria-label': `Set weight to ${preset.total} ${unit}, ${preset.count} \u00d7 ${plateSize}`, disabled: !ready || isBarExercise && barWeight <= 0, onClick: () => applyPlateTotal(preset.total) },
+            h(MockSquircle, { radiusScale: 18, fill: '#2a1420', stroke: '#5a2c42', strokeWidth: 1.2 }),
+            h('span', { className: 'pile-art' }, h(PileDiagram, { count: preset.count, kind: isBarExercise ? 'bar' : 'pile' })),
+            h('span', { className: 'pile-wt' }, preset.total, h('small', null, unit)),
+            h('span', { className: 'pile-ct' }, `${preset.count} \u00d7 ${plateSize}`)))),
+          h('div', { className: 'pile-sec' },
+            h('span', null, h('span', { className: 'pile-badge' }, 'C'), 'PAST WEIGHTS'),
+            options.length > 10 && h('button', { type: 'button', className: 'pile-aside', 'aria-expanded': showAllWeightPresets, onClick: () => setShowAllWeightPresets(value => !value) }, showAllWeightPresets ? 'Fewer' : 'More')),
+          h('div', { id: 'weight-preset-options', className: 'pile-pad pile-pasts' }, visibleOptions.map(value => h('button', { type: 'button', key: value, className: 'pile-sq pile-past', 'aria-label': isBarExercise ? `Use ${value} ${unit} per side, ${roundLoad(barWeight + value * 2)} ${unit} total` : `Use preset ${value} ${unit}${mode === 'per-side' ? ' each' : ''}`, disabled: !ready || isBarExercise && barWeight <= 0, onClick: () => selectMeasuredWeight(isBarExercise ? roundLoad(barWeight + value * 2) : value) },
+            h(MockSquircle, { radiusScale: 16, fill: '#4a2438' }),
+            h('span', { className: 'pile-num' }, value))))
         )
       ),
       openSheet === 'load' && h(PickerSheet, { title: 'Load', onClose: () => setOpenSheet(null) }, loadSheetContent),
@@ -11576,7 +11749,7 @@ const exitDemoMode = async () => {
 // Fixed-pixel squircle plates: length changes are absorbed by straight edges,
 // not by stretching the corner shape. These are decorative only.
 const SVG_PLATE_NS = 'http://www.w3.org/2000/svg';
-const SVG_PLATE_SELECTORS = '.weight-btn, .rep-btn, .rep-suggestion';
+const SVG_PLATE_SELECTORS = '.weight-btn, .plate-preset, .rep-btn, .rep-suggestion';
 const fixedCornerSquirclePath = (w, h, radius) => {
   const r = Math.max(0, Math.min(radius, w / 2, h / 2));
   if (r <= 0) return `M0,0 H${w} V${h} H0 Z`;
@@ -17322,15 +17495,11 @@ function App() {
     className: "settings-btn bodyweight-top-btn",
     "aria-label": "Log bodyweight",
     onClick: () => openBodyweightEditor(currentDate)
-  }, /*#__PURE__*/React.createElement(IconBodyweight, {
-    size: 28.6
-  })), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(IconBodyweight, null)), /*#__PURE__*/React.createElement("button", {
     className: "today-jump-top-btn",
     "aria-label": isViewingToday ? "Open calendar" : "Jump to today",
     onClick: isViewingToday ? () => setModal('calendar') : () => setCurrentDate(todayString)
-  }, isViewingToday ? /*#__PURE__*/React.createElement(IconCalendar, {
-    size: 28.6
-  }) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("svg", {
+  }, isViewingToday ? /*#__PURE__*/React.createElement(IconCalendar, null) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("svg", {
     width: "28.6",
     height: "28.6",
     viewBox: "0 0 21 21",
@@ -17360,9 +17529,7 @@ function App() {
     className: "settings-btn coach-top-btn",
     "aria-label": "Open log coach",
     onClick: () => setModal('aiCoach')
-  }, /*#__PURE__*/React.createElement(IconChat, {
-    size: 28.6
-  })), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(IconChat, null)), /*#__PURE__*/React.createElement("button", {
     className: "settings-btn settings-top-btn",
     "aria-label": "Settings",
     onClick: () => {
@@ -17371,9 +17538,7 @@ function App() {
       setSettingsFocusCoach(false);
       setModal('settings');
     }
-  }, /*#__PURE__*/React.createElement(IconSetGauge, {
-    size: 31.2
-  })))), demoActive && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(IconSetGauge, null)))), demoActive && /*#__PURE__*/React.createElement("button", {
     className: "demo-chip",
     "data-tour": "demo-exit",
     onClick: handleExitDemo,
