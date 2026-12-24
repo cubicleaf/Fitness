@@ -1958,18 +1958,20 @@
         .weight-entry-label { display: block; color: var(--text-bright); font-weight: 750; font-size: calc(var(--k) * 15px); margin: calc(var(--k) * 16px) calc(var(--k) * 16px) calc(var(--k) * 10px); }
         /* pile.html stepper: organic rings, the value spans the right of the top row, gold check on the next row. */
         .pile-pad { padding: 0 calc(var(--k) * 16px); }
-        .pile-arow { display: grid; gap: calc(var(--k) * 8px); align-items: stretch; }
+        .pile-arow { display: grid; gap: calc(var(--k) * 8px); align-items: center; }
         .pile-arow-top { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; }
-        .pile-arow-bot { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; margin-top: calc(var(--k) * 6px); align-items: start; }
-        .pile-arow-bot > .pile-k { align-self: start; justify-self: stretch; width: auto; height: auto; aspect-ratio: 1; min-width: 0; max-width: 100%; }
+        .pile-arow-bot { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; margin-top: calc(var(--k) * 6px); align-items: center; }
+        .pile-arow > .pile-k { justify-self: center; align-self: center; width: var(--step-size); height: var(--step-size); font-size: calc(var(--k) * 13px); }
+        .pile-arow-top > .pile-k, .pile-arow-top > .pile-k > svg { color: var(--step-minus); }
+        .pile-arow-bot > .pile-k, .pile-arow-bot > .pile-k > svg { color: var(--step-plus); }
         .pile-k, .pile-weight, .pile-go { position: relative; border: 0; border-radius: 0; background: transparent; padding: 0; font: inherit; }
-        .pile-k { aspect-ratio: 1; height: auto; color: var(--accent-soft); display: grid; place-items: center; font-weight: 750; font-size: calc(var(--k) * 15px); cursor: pointer; -webkit-appearance: none; }
+        .pile-k { aspect-ratio: 1; height: auto; color: var(--accent-soft); display: grid; place-items: center; font-weight: 750; font-size: calc(var(--k) * 13px); cursor: pointer; -webkit-appearance: none; }
         .pile-k > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; color: var(--accent-soft); pointer-events: none; }
         .pile-go > svg:not(.chk) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; color: var(--gold); pointer-events: none; }
         .pile-k > span, .pile-weight > span, .pile-weight > small, .pile-weight > input { position: relative; }
         .pile-k:active { transform: scale(0.95); }
         .pile-k:focus-visible, .pile-go:focus-visible { outline: none; filter: brightness(1.22); }
-        .pile-weight { grid-row: span 2; display: flex; align-items: baseline; justify-content: center; gap: 4px; height: 100%; min-width: 0; color: var(--text-bright); font-weight: 800; font-size: calc(var(--k) * 30px); cursor: text; }
+        .pile-weight { grid-row: span 2; display: flex; align-items: center; justify-content: center; justify-self: center; align-self: start; gap: 4px; width: var(--oval-w); height: var(--oval-h); min-width: 0; color: var(--text-bright); font-weight: 800; font-size: calc(var(--k) * 26px); cursor: text; }
         .pile-weight > svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent-soft); opacity: .72; pointer-events: none; }
         .pile-weight:focus-within > svg { color: var(--text-bright); opacity: 1; }
         .pile-weight input {
@@ -1978,8 +1980,8 @@
         }
         .pile-weight input::-webkit-inner-spin-button { appearance: none; }
         .pile-weight small { font-size: .45em; color: var(--text-body); font-weight: 700; }
-        .pile-gocell { display: grid; place-items: center; align-self: start; justify-self: stretch; width: 100%; min-width: 0; }
-        .pile-go { width: 100%; max-width: 100%; aspect-ratio: 1; height: auto; justify-self: stretch; color: var(--bg-page); cursor: pointer; -webkit-appearance: none; }
+        .pile-gocell { display: grid; place-items: center; align-self: center; justify-self: stretch; width: 100%; min-width: 0; }
+        .pile-go { width: var(--check-size); height: var(--check-size); max-width: 100%; aspect-ratio: 1; justify-self: center; color: var(--bg-page); cursor: pointer; -webkit-appearance: none; }
         .pile-go::before { content: ''; position: absolute; inset: 7%; border-radius: 50%; background: var(--gold); }
         .pile-go > svg.chk { position: relative; width: 55%; height: 55%; }
         .pile-go:disabled { opacity: 0.4; cursor: default; }
@@ -2276,7 +2278,15 @@
             -webkit-overflow-scrolling: touch;
         }
         /* Weight screen insets scale with the phone, the way pile.html does (k = width / 320). */
-        .weight-picker-modal { --k: 1; }
+        .weight-picker-modal {
+            --k: 1;
+            --step-size: calc(var(--k) * 46px);
+            --check-size: calc(var(--k) * 56px);
+            --oval-w: calc(var(--k) * 84px);
+            --oval-h: calc(var(--k) * 46px);
+            --step-plus: #86b882;
+            --step-minus: #d8786f;
+        }
         .weight-picker-modal .weight-picker-content { padding: calc(var(--k) * 8px) 0 calc(var(--k) * 20px); }
         .weight-picker-content > .picker-chip-row,
         .weight-picker-content > .weight-mode-toggle,
