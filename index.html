@@ -1992,6 +1992,9 @@
         .pile-sq.pile-tile { height: calc(var(--k) * 92px); }
         .pile-sq.pile-past { height: calc(var(--k) * 46px); font-weight: 750; font-size: calc(var(--k) * 17px); }
         .pile-sq > svg.pile-plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .pile-sq > *,
+        .pile-sq .pile-art,
+        .pile-sq .pile-art * { pointer-events: none; }
         .pile-sq .pile-art { position: absolute; top: calc(var(--k) * 6px); left: 0; right: 0; display: flex; justify-content: center; }
         .pile-sq .pile-art svg, .pile-sq span svg { position: static; inset: auto; width: auto; height: auto; }
         .pile-sq .pile-wt { position: absolute; top: calc(var(--k) * 42px); left: 0; right: 0; text-align: center; font-size: calc(var(--k) * 20px); font-weight: 800; line-height: 1; color: var(--text-bright); }
