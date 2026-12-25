@@ -1217,6 +1217,25 @@
         .day-detail-tab-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
         .day-detail-actions .day-detail-help { width: 44px !important; height: 44px !important; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0 !important; background: transparent !important; color: var(--accent-soft) !important; }
         .day-detail-help svg { flex: none; width: 34.51px; height: 34.51px; }
+        /* Split recommendation card — approved 390px mockup. Horizontal 16px
+           matches the sheet inset; modal-content already pads 16px, so the
+           wrap pulls back by that amount and .rec keeps the mockup margin. */
+        .split-rec-wrap { margin: 0 -16px; flex-shrink: 0; }
+        .rec { margin: 18px 16px 6px; padding: 16px; border-radius: 24px; background: linear-gradient(160deg, #3a1a2b, #2a1220); border: 1.5px solid var(--accent); }
+        .rec .lbl { font-size: 11px; letter-spacing: 1.4px; color: var(--gold); font-weight: 700; }
+        .rec .big { font-size: 30px; font-weight: 800; margin: 4px 0 2px; color: #f3e6ec; }
+        .rec .why { font-size: 13px; color: #c9a9b7; line-height: 1.45; }
+        .rec .rot { display: flex; align-items: center; gap: 6px; margin: 12px 0 14px; font-size: 12px; font-weight: 700; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+        .rec .chip { flex: none; padding: 5px 10px; border-radius: 10px; background: #2a1620; color: #9c7f8c; white-space: nowrap; }
+        .rec .chip.on { background: var(--accent); color: #fff; }
+        .rec .chip.done { color: var(--accent-soft); }
+        .rec .arr { flex: none; color: #6b5560; }
+        .rec .acts { display: flex; gap: 10px; }
+        .rec .ok, .rec .no { border: 0; padding: 0; cursor: pointer; font-family: inherit; -webkit-appearance: none; appearance: none; }
+        .rec .ok { flex: 1; height: 48px; border-radius: 18px; background-color: var(--gold); background-image: linear-gradient(var(--gold), var(--gold)); color: #1d0c15; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .rec .no { width: 110px; height: 48px; border-radius: 18px; background-color: #2a1620; background-image: linear-gradient(#2a1620, #2a1620); color: #c9a9b7; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+        .rec .ok > *, .rec .no > * { pointer-events: none; }
+        .split-rec-or { color: #8a7280; text-align: center; font-size: 14px; margin: 18px 0 14px; }
         .day-activity-row { cursor: default; }
         .day-activity-list > .day-activity-row { padding: 7px 2px; flex-shrink: 0; }
         .day-activity-list > .day-activity-row:first-child::before { top: 50%; }
@@ -13378,6 +13397,80 @@ const FitLabel = ({ options, className }) => {
   }, [key]);
   return React.createElement('span', { ref, className, title: options[0] }, options[index]);
 };
+const SPLIT_REC_DISMISS_PREFIX = 'splitRecDismissed_';
+const splitRecTitle = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const isRotationSplit = s => {
+  const v = String(s || '').toLowerCase();
+  return !!v && v !== REST_SPLIT && v !== 'rest' && v !== 'other';
+};
+const splitRecAddDays = (date, n) => {
+  const d = parseLocalDate(date);
+  d.setDate(d.getDate() + n);
+  return getDateString(d);
+};
+const splitRecDaysBetween = (from, to) => Math.round((parseLocalDate(to) - parseLocalDate(from)) / 86400000);
+const orderSplitsByCategories = (splits, categories) => {
+  const idx = new Map((categories || []).map((c, i) => [String(c).toLowerCase(), i]));
+  return [...splits].sort((a, b) => (idx.has(a) ? idx.get(a) : 999) - (idx.has(b) ? idx.get(b) : 999) || a.localeCompare(b));
+};
+const joinSplitNames = names => {
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+};
+const splitFromDayRoutine = async rec => {
+  if (!rec) return '';
+  if (rec.split) return String(rec.split).toLowerCase();
+  if (!rec.routineId) return '';
+  const routine = await dbOps.routines.get(rec.routineId);
+  if (routine?.mode === 'rest') return REST_SPLIT;
+  if (routine?.mode === 'split') return String(routine.splitName || '').toLowerCase();
+  return '';
+};
+// Recommend the next split for today from the last 28 days of dayRoutines,
+// falling back to weekday defaults when that history has fewer than two splits.
+const buildSplitRecommendation = async (today, categories) => {
+  const start = splitRecAddDays(today, -28);
+  const records = await dbOps.dayRoutines.getAll();
+  const history = [];
+  for (const rec of records) {
+    if (!rec?.date || rec.date >= today || rec.date < start) continue;
+    const split = await splitFromDayRoutine(rec);
+    if (split) history.push({ date: rec.date, split });
+  }
+  let rotation = orderSplitsByCategories([...new Set(history.map(h => h.split).filter(isRotationSplit))], categories);
+  if (rotation.length < 2) {
+    const weekSplits = [];
+    for (const w of await dbOps.week.getAll()) {
+      const split = String((await weekRecordSplit(w)) || '').toLowerCase();
+      if (isRotationSplit(split) && !weekSplits.includes(split)) weekSplits.push(split);
+    }
+    rotation = orderSplitsByCategories(weekSplits, categories);
+  }
+  if (rotation.length < 2) return null;
+  const lastDone = {};
+  rotation.forEach(split => { lastDone[split] = ''; });
+  history.forEach(h => {
+    if (lastDone[h.split] !== undefined && (!lastDone[h.split] || h.date > lastDone[h.split])) lastDone[h.split] = h.date;
+  });
+  let recommended = rotation[0];
+  rotation.forEach(split => {
+    const current = lastDone[recommended] || '';
+    const candidate = lastDone[split] || '';
+    if (!candidate && current) recommended = split;
+    else if (candidate && current && candidate < current) recommended = split;
+  });
+  const last = lastDone[recommended] || '';
+  const since = rotation.filter(split => split !== recommended && history.some(h => h.split === split && (!last || h.date > last)));
+  let why;
+  if (!last) why = `No ${recommended} day in the last 4 weeks.`;
+  else {
+    const n = splitRecDaysBetween(last, today);
+    why = `Last ${recommended} day was ${n === 1 ? 'yesterday' : `${n} days ago`}.`;
+    if (since.length) why += ` You've done ${joinSplitNames(since)} since.`;
+  }
+  return { split: recommended, label: splitRecTitle(recommended), why, rotation, doneSince: since };
+};
 const DayDetailModal = ({
   date,
   onClose,
@@ -13393,6 +13486,8 @@ const DayDetailModal = ({
 }) => {
   const [showSplitEditor, setShowSplitEditor] = useState(false);
   const [activeTab, setActiveTab] = useState(dayLabel ? 'activities' : 'split');
+  const [splitRec, setSplitRec] = useState(null);
+  const [splitRecDismissed, setSplitRecDismissed] = useState(() => readLocalFlag(SPLIT_REC_DISMISS_PREFIX + date) === '1');
   const [activities, setActivities] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [sessionNotes, setSessionNotes] = useState({});
@@ -13408,6 +13503,18 @@ const DayDetailModal = ({
     const dow = d.getDay();
     dbOps.week.get(dow).then(async assignment => { const routine = assignmentRoutine(assignment, assignment?.routineId ? await dbOps.routines.get(assignment.routineId) : null); setTemplateSplit(routine?.mode === 'split' ? routine.splitName : ''); }).catch(() => setTemplateSplit(''));
   }, [date, categories]);
+  useEffect(() => {
+    setSplitRecDismissed(readLocalFlag(SPLIT_REC_DISMISS_PREFIX + date) === '1');
+  }, [date]);
+  useEffect(() => {
+    let cancelled = false;
+    if (date !== getTodayString() || dayLabel) {
+      setSplitRec(null);
+      return;
+    }
+    buildSplitRecommendation(date, categories).then(rec => { if (!cancelled) setSplitRec(rec); }).catch(() => { if (!cancelled) setSplitRec(null); });
+    return () => { cancelled = true; };
+  }, [date, dayLabel, categories]);
   useEffect(() => {
     if (!dayLabel) return;
     const load = async () => {
@@ -13796,7 +13903,45 @@ const DayDetailModal = ({
       fontSize: '15px',
       marginBottom: '20px'
     }
-  }, "Assign a split category to today")), (activeTab === 'split' || !dayLabel) && /*#__PURE__*/React.createElement("div", {
+  }, "Assign a split category to today")), (activeTab === 'split' || !dayLabel) && date === getTodayString() && !dayLabel && !splitRecDismissed && splitRec && /*#__PURE__*/React.createElement("div", {
+    className: "split-rec-wrap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lbl"
+  }, "UP NEXT IN YOUR ROTATION"), /*#__PURE__*/React.createElement("div", {
+    className: "big"
+  }, splitRec.label), /*#__PURE__*/React.createElement("div", {
+    className: "why"
+  }, splitRec.why), /*#__PURE__*/React.createElement("div", {
+    className: "rot"
+  }, splitRec.rotation.flatMap((split, i) => {
+    const done = splitRec.doneSince.includes(split);
+    const on = split === splitRec.split;
+    const chip = /*#__PURE__*/React.createElement("span", {
+      key: split,
+      className: "chip" + (on ? " on" : "") + (done ? " done" : "")
+    }, splitRecTitle(split) + (done ? " ✓" : ""));
+    return i === 0 ? [chip] : [/*#__PURE__*/React.createElement("span", {
+      key: split + "-arr",
+      className: "arr"
+    }, "→"), chip];
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "acts"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "ok",
+    onClick: () => handleSplitSelect(splitRec.label)
+  }, /*#__PURE__*/React.createElement("span", null, "✓"), /*#__PURE__*/React.createElement("span", null, "Do ", splitRec.label)), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "no",
+    onClick: () => {
+      writeLocalFlag(SPLIT_REC_DISMISS_PREFIX + date, "1");
+      setSplitRecDismissed(true);
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "Not today")))), /*#__PURE__*/React.createElement("div", {
+    className: "split-rec-or"
+  }, "or pick your own")), (activeTab === 'split' || !dayLabel) && /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '8px 0'
     }
