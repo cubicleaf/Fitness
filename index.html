@@ -1125,7 +1125,9 @@
         .day-activity-list { position: relative; display: flex; flex-direction: column; overflow-y: auto; flex: 1; min-height: 0; padding: 0 0 8px; margin: 0; list-style: none; }
         .day-activity-list > li { list-style: none; margin: 0; padding: 0; }
         .day-activity-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 7px 2px; border: 0; background: transparent; color: var(--text-body); text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
-        .day-activity-row::before { content: ''; position: absolute; left: 21px; top: 0; bottom: 0; width: 1.5px; background: color-mix(in srgb, color-mix(in srgb, var(--gold) 50%, var(--accent)) 55%, transparent); pointer-events: none; }
+        .day-activity-row::before { content: ''; position: absolute; left: 21px; top: 0; bottom: 0; width: 1.5px; background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; }
+        .day-activity-row.is-rail-gold::before { background: color-mix(in srgb, var(--gold) 55%, transparent); }
+        .day-activity-row.is-rail-split::before { background: linear-gradient(to bottom, color-mix(in srgb, var(--gold) 55%, transparent) 50%, color-mix(in srgb, var(--accent) 55%, transparent) 50%); }
         .day-activity-list > li:first-child .day-activity-row::before { top: 50%; }
         .day-activity-list > li:last-child .day-activity-row::before { bottom: 50%; }
         .day-activity-node { position: relative; z-index: 1; display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1.5px solid var(--accent); border-radius: 11px; background: var(--bg-page); color: var(--accent-soft); font-size: 15.6px; font-variant-numeric: tabular-nums; transition: transform 120ms ease-out; }
@@ -13243,7 +13245,7 @@ const getCategories = async () => {
 const saveCategories = async cats => {
   await dbOps.dayNotes.set('__categories__', JSON.stringify(cats));
 };
-const DayActivityRow = ({ activity, index, allHistory, unit, onSelect }) => {
+const DayActivityRow = ({ activity, index, lastLoggedIndex, activityCount, allHistory, unit, onSelect }) => {
   const [showWorkouts, setShowWorkouts] = useState(false);
   const [displayWorkouts, setDisplayWorkouts] = useState(showWorkouts);
   const [fading, setFading] = useState(false);
@@ -13313,7 +13315,13 @@ const DayActivityRow = ({ activity, index, allHistory, unit, onSelect }) => {
         sets.slice(0, chipLimit).map((set, i) => h('span', { key: set.id || i, className: 'set-box', style: { backgroundColor: getSetBoxColor(i) } },
           h('span', { className: 'set-box-content' }, formatSetBox(set, sets[i - 1], unit)))),
         chipLimit < sets.length && h('span', { className: 'set-box is-more' }, h('span', { className: 'set-box-content' }, `+${sets.length - chipLimit} more`)));
-      return h('li', { className: `day-activity-row${index === 0 ? ' is-most-used' : ''}${activity._loggedOnDate ? ' is-logged' : ''}` }, h('button', {
+      let railClass = '';
+      if (lastLoggedIndex >= 0 && index < lastLoggedIndex) railClass = ' is-rail-gold';
+      else if (index === lastLoggedIndex) {
+        if (index === activityCount - 1) railClass = ' is-rail-gold';
+        else if (index !== 0) railClass = ' is-rail-split';
+      }
+      return h('li', { className: `day-activity-row${index === 0 ? ' is-most-used' : ''}${activity._loggedOnDate ? ' is-logged' : ''}${railClass}` }, h('button', {
         type: 'button',
         className: 'day-activity-open',
         onClick: () => onSelect(activity),
@@ -13329,11 +13337,14 @@ const DayActivityRow = ({ activity, index, allHistory, unit, onSelect }) => {
             onClick: () => setShowWorkouts(value => !value)
           }, h(IconActivityInfo, { size: 32 })))));
 };
-const DayActivityList = ({ activities, splitLabel, allHistory, unit, onSelect }) => React.createElement('ol', {
-  className: 'day-activity-list', 'aria-label': `${splitLabel} activities ranked by logged use`
-}, activities.length === 0 ? React.createElement('li', { style: { textAlign: 'center', color: 'var(--text-placeholder)', padding: '32px 16px' } }, `No ${splitLabel.toLowerCase()} activities found yet`) : activities.map((activity, index) => React.createElement(DayActivityRow, {
-  key: activity.id, activity, index, allHistory, unit, onSelect
-})));
+const DayActivityList = ({ activities, splitLabel, allHistory, unit, onSelect }) => {
+  const lastLoggedIndex = activities.reduce((last, activity, index) => activity._loggedOnDate ? index : last, -1);
+  return React.createElement('ol', {
+    className: 'day-activity-list', 'aria-label': `${splitLabel} activities ranked by logged use`
+  }, activities.length === 0 ? React.createElement('li', { style: { textAlign: 'center', color: 'var(--text-placeholder)', padding: '32px 16px' } }, `No ${splitLabel.toLowerCase()} activities found yet`) : activities.map((activity, index) => React.createElement(DayActivityRow, {
+    key: activity.id, activity, index, lastLoggedIndex, activityCount: activities.length, allHistory, unit, onSelect
+  })));
+};
 
 // Wordings for the day sheet's split tab, longest first.
 const splitTabLabels = label => {
