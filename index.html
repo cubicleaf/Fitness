@@ -6612,7 +6612,7 @@ const ExercisePickerModal = ({
     return /*#__PURE__*/React.createElement(EditCategoriesModal, {
       categories: categories,
       onSave: async newCats => {
-        await saveCategories(newCats);
+        await commitCategories(newCats);
         if (onCategoriesChanged) onCategoriesChanged(newCats);
         setShowEditCategories(false);
       },
@@ -11945,6 +11945,43 @@ const renameSplitInAssignments = async (oldName, newName) => {
   for (const w of await dbOps.week.getAll()) if (String(w.split || '').toLowerCase() === from) await idbRun('week', 'readwrite', store => store.put({ ...w, split: to }), () => undefined);
   for (const r of await dbOps.dayRoutines.getAll()) if (String(r.split || '').toLowerCase() === from) await idbRun('dayRoutines', 'readwrite', store => store.put({ ...r, split: to }), () => undefined);
 };
+// Saving a shorter category list used to leave weekday and date records pointing
+// at the deleted split. The day then looked unassigned while the old name stayed
+// in storage, and putting the name back made the split reappear.
+const forgetRemovedSplits = async (oldCats, newCats) => {
+  const keep = new Set((newCats || []).map(c => String(c).toLowerCase()));
+  const gone = new Set((oldCats || []).map(c => String(c).toLowerCase()).filter(c => c && !keep.has(c)));
+  if (!gone.size) return;
+  for (const w of await dbOps.week.getAll()) {
+    if (!gone.has(String(w.split || '').toLowerCase())) continue;
+    const next = { ...w };
+    delete next.split;
+    await idbRun('week', 'readwrite', store => store.put(next), () => undefined);
+  }
+  for (const r of await dbOps.dayRoutines.getAll()) {
+    if (gone.has(String(r.split || '').toLowerCase())) await idbRun('dayRoutines', 'readwrite', store => store.put({ ...r, split: null }), () => undefined);
+  }
+  for (const note of await dbOps.dayNotes.getAll()) {
+    if (note.date && String(note.date).startsWith('__split_') && gone.has(String(note.note || '').toLowerCase())) await dbOps.dayNotes.set(note.date, '__none__');
+  }
+  for (const template of await dbOps.templates.getAll()) {
+    if (gone.has(String(template.label || '').toLowerCase())) await dbOps.templates.set(template.dayOfWeek, '');
+  }
+  for (const routine of await dbOps.routines.getAll()) {
+    if (routine.mode === 'split' && gone.has(String(routine.splitName || '').toLowerCase())) await dbOps.routines.put({ ...routine, splitName: '' });
+  }
+  for (const ex of await dbOps.exercises.getAll()) {
+    const cats = getExCategories(ex);
+    if (!cats.some(c => gone.has(String(c).toLowerCase()))) continue;
+    const nextCats = cats.filter(c => !gone.has(String(c).toLowerCase()));
+    await dbOps.exercises.update({ ...ex, categories: nextCats, category: nextCats[0] || '' });
+  }
+};
+const commitCategories = async newCats => {
+  const oldCats = await getCategories();
+  await saveCategories(newCats);
+  await forgetRemovedSplits(oldCats, newCats);
+};
 const mergeDayRoutine = async (date, patch) => {
   const current = (await dbOps.dayRoutines.get(date)) || { date, routineId: null };
   await idbRun('dayRoutines', 'readwrite', store => store.put({ ...current, ...patch, date }), () => undefined);
@@ -12182,7 +12219,7 @@ const RoutineLibraryModal = ({ onClose, date, onLogActivity, refreshKey = 0, isV
       openDay!==null||view==='choose'?choices:view==='edit'?editor:view==='session'?session:view==='assignments'?assignments:library,
       h('div',{className:'rt-save-status',role:'status'},busy?'Saving…':'Changes save automatically')
     ))),
-    showSplitEditor&&h('div',{onClick:e=>e.stopPropagation()},h(EditCategoriesModal,{categories,onSave:async cats=>{await saveCategories(cats);onCategoriesChanged?.(cats);setShowSplitEditor(false);reload();},onCancel:()=>setShowSplitEditor(false)})),
+    showSplitEditor&&h('div',{onClick:e=>e.stopPropagation()},h(EditCategoriesModal,{categories,onSave:async cats=>{await commitCategories(cats);onCategoriesChanged?.(cats);setShowSplitEditor(false);reload();},onCancel:()=>setShowSplitEditor(false)})),
     confirmDelete&&h('div',{onClick:e=>e.stopPropagation(),style:{position:'fixed',inset:0,zIndex:300}},h(ConfirmationDialog,{title:`Delete “${confirmDelete.name}”?`,message:(()=>{const days=data.week.filter(w=>w.routineId===confirmDelete.id).map(w=>RT_DAY_NAMES[w.dayOfWeek]);return (days.length?`${days.join(', ')} use this routine and become unassigned. `:'')+'Logged sets are unaffected.';})(),onCancel:()=>setConfirmDelete(null),onConfirm:async()=>{if(await write(()=>deleteRoutineAndAssignments(confirmDelete.id),'delete routine')){setConfirmDelete(null);setEditingId(null);setView('library');}}}))
   );
 };
@@ -12567,7 +12604,7 @@ const SettingsModal = ({
     React.createElement("div", { className: "rt-toolbar" }, ['lbs','kg'].map(value => React.createElement("button", { key: value, className: "rt-control", "aria-pressed": unit === value, onClick: async () => { if (await safeDb(() => dbOps.dayNotes.set('__unit__',value), 'save unit')) setUnit(value); } }, value))),
     React.createElement("button", { className: "btn btn-secondary", onClick: () => setShowCatEditor(true) }, "Manage splits"),
     React.createElement("button", { className: "btn btn-secondary", style: { marginTop: 8 }, onClick: () => setShowUnsplit(true) }, "Activities without a split"),
-    showCatEditor && React.createElement(EditCategoriesModal, { categories: settingsCategories || [], onSave: async cats => { await saveCategories(cats); onCategoriesChanged?.(cats); setShowCatEditor(false); }, onCancel: () => setShowCatEditor(false) })
+    showCatEditor && React.createElement(EditCategoriesModal, { categories: settingsCategories || [], onSave: async cats => { await commitCategories(cats); onCategoriesChanged?.(cats); setShowCatEditor(false); }, onCancel: () => setShowCatEditor(false) })
   ), activeTab === 'data' && /*#__PURE__*/React.createElement("div", {
     style: {
       flex: 1,
@@ -13659,7 +13696,7 @@ const DayDetailModal = ({
   const splitOptions = [...new Set([...(categories || [])].map(c => c.charAt(0).toUpperCase() + c.slice(1)))];
   if (showSplitEditor) return React.createElement(EditCategoriesModal, {
     categories,
-    onSave: async newCats => { await saveCategories(newCats); await onCategoriesChanged?.(newCats); setShowSplitEditor(false); },
+    onSave: async newCats => { await commitCategories(newCats); await onCategoriesChanged?.(newCats); setShowSplitEditor(false); },
     onCancel: () => setShowSplitEditor(false)
   });
   return /*#__PURE__*/React.createElement("div", {
