@@ -1,0 +1,12 @@
+{
+  "name": "fitness-tracker",
+  "private": true,
+  "description": "Tim's Fitness tracker. The app itself has no runtime npm dependencies.",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}
