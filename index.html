@@ -16650,6 +16650,24 @@ function App() {
     }
   }, [currentDate]);
   useEffect(() => {
+    let seenToday = getTodayString();
+    const rollIfNeeded = () => {
+      const today = getTodayString();
+      if (today === seenToday) return;
+      const previousToday = seenToday;
+      seenToday = today;
+      setCurrentDate(prev => prev === previousToday ? today : prev);
+    };
+    const timer = setInterval(rollIfNeeded, 30000);
+    document.addEventListener('visibilitychange', rollIfNeeded);
+    window.addEventListener('focus', rollIfNeeded);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', rollIfNeeded);
+      window.removeEventListener('focus', rollIfNeeded);
+    };
+  }, []);
+  useEffect(() => {
     if (!expandedExercise) return;
     // Session notes are date-specific. Clear the previous day's inline values
     // before loading this date so copying a historical set never carries over
