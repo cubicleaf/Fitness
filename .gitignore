@@ -12,6 +12,11 @@ _archive/
 # HTML experiments
 learning htmls/
 
+# Local Playwright install and reports
+node_modules/
+test-results/
+playwright-report/
+
 # Local classifier research derived from personal workout history
 _docs/split-classifier/real-log-*.json
 _docs/split-classifier/NAME-REVIEW.md
