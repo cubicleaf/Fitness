@@ -11230,6 +11230,10 @@ const parseCSVLine = line => {
   return fields;
 };
 const importWorkoutCSV = async (text, onStatus = () => {}) => {
+  const header = String(text || '').split('\n')[0] || '';
+  if (!/^Date,Exercise(,|$)/.test(header) && !String(text || '').includes('__ACTIVITY__') && !String(text || '').includes('__META__')) {
+    throw new Error('That file is not a Fitness backup.');
+  }
   const allLines = text.split('\n').slice(1).filter(l => l.trim());
 
   // Check for metadata rows and extract data
@@ -12445,7 +12449,14 @@ const SettingsModal = ({
       if (!file) return;
       setImportStatus('Reading file...');
       const text = await file.text();
-      await importWorkoutCSV(text, setImportStatus);
+      try {
+        await importWorkoutCSV(text, setImportStatus);
+      } catch (error) {
+        console.error('Import failed', error);
+        setImportStatus(error?.message || 'Could not import that file.');
+        setTimeout(() => setImportStatus(null), 4000);
+        return;
+      }
 
       // Wait briefly for UI to show success, then reload
       await new Promise(r => setTimeout(r, 1000));
