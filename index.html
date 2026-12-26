@@ -16322,6 +16322,7 @@ function App() {
   const [showTourOffer, setShowTourOffer] = useState(false);
   const [demoExiting, setDemoExiting] = useState(false);
   const modalBackRef = useRef(null);
+  const logWriteInFlight = useRef(false);
   const setModal = (newModal, backTo) => {
     if (backTo !== undefined) modalBackRef.current = backTo;else if (newModal === null) modalBackRef.current = null;
     if (newModal === null && routineLogOrigin.current) {
@@ -16874,6 +16875,9 @@ function App() {
     setPreviousWeight(lastSetForExercise?.weight || null);
   };
   const handleLogPresence = async () => {
+    if (logWriteInFlight.current) return;
+    logWriteInFlight.current = true;
+    try {
     const orderData = await assignExerciseOrder(selectedExercise.id);
     if (!orderData) return;
     const existingPresence = orderData.existingExercise.find(isPresenceOnlySet);
@@ -16916,6 +16920,9 @@ function App() {
       const removed = await safeDb(() => dbOps.sets.delete(presenceRecord.id), 'undo activity log');
       if (removed) await loadDayData();
     });
+    } finally {
+      logWriteInFlight.current = false;
+    }
   };
   // The grip guess is a suggestion, so the log screen offers a one-tap override.
   // Writing 'off' makes the user's answer authoritative from then on, instead of
@@ -16976,6 +16983,9 @@ function App() {
       setModal('timedDuration', 'weightPicker');
     } else if (prefilledReps !== null) {
       // Auto-save with prefilled reps
+      if (logWriteInFlight.current) return;
+      logWriteInFlight.current = true;
+      try {
       const orderData = await assignExerciseOrder(selectedExercise.id);
       if (!orderData) return;
       const {
@@ -17031,11 +17041,19 @@ function App() {
         setGripLockedForDay(false);
       }
       await loadDayData();
+      } finally {
+        logWriteInFlight.current = false;
+      }
     } else {
       setModal('repPicker', 'weightPicker');
     }
   };
   const handleRepsSelected = async reps => {
+    if (reps !== null) {
+      if (logWriteInFlight.current) return;
+      logWriteInFlight.current = true;
+    }
+    try {
     if (reps === null) {
       if (pendingNewExerciseId) {
         const existingSets = await dbOps.sets.getByExerciseId(pendingNewExerciseId);
@@ -17116,6 +17134,9 @@ function App() {
       }));
       setPendingLockType(null);
     }
+    } finally {
+      if (reps !== null) logWriteInFlight.current = false;
+    }
   };
   const handleDurationSelected = async duration => {
     const durationData = duration && typeof duration === 'object' ? duration : {
@@ -17125,6 +17146,11 @@ function App() {
     };
     const durationSeconds = durationData.duration;
     const distanceValue = Number.isFinite(durationData.distance) && durationData.distance > 0 ? durationData.distance : null;
+    if (durationSeconds !== null) {
+      if (logWriteInFlight.current) return;
+      logWriteInFlight.current = true;
+    }
+    try {
     if (durationSeconds === null) {
       // Leaving the paired-duration flow must not leak its target into the next timed set.
       setPairingExerciseId(null);
@@ -17269,6 +17295,9 @@ function App() {
         [selectedExercise.id]: pendingLockType
       }));
       setPendingLockType(null);
+    }
+    } finally {
+      if (durationSeconds !== null) logWriteInFlight.current = false;
     }
   };
   const handleDeleteSet = async setId => {
