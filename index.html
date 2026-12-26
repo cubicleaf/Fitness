@@ -4565,7 +4565,10 @@ const csvField = value => {
 const csvRow = fields => fields.map(csvField).join(',') + '\n';
 const getBodyweightKey = date => `__bodyweight_${date}`;
 const getBodyweightConfirmationKey = date => `__bodyweight_confirmed_${date}`;
-const hasBodyweightValue = value => value !== null && value !== undefined && `${value}`.trim() !== '' && !Number.isNaN(parseFloat(value));
+const hasBodyweightValue = value => {
+  const n = parseFloat(value);
+  return value !== null && value !== undefined && `${value}`.trim() !== '' && Number.isFinite(n) && n > 0;
+};
 const getStoredBodyweightForDate = async date => {
   const dated = await dbOps.dayNotes.get(getBodyweightKey(date));
   if (dated?.note) return dated.note;
@@ -8768,6 +8771,9 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
   const visibleOptions = showAllWeightPresets ? options : options.slice(0, 10);
   const selectMeasuredWeight = value => {
     if (!ready || isBarExercise && barWeight <= 0) return;
+    const amount = Number(value);
+    const maxLoad = unit === 'kg' ? 1000 : 2000;
+    if (!Number.isFinite(amount) || amount <= 0 || amount > maxLoad) return;
     onSelectWeight({ weight: value, weightType: unit, weightMeaning, ...(isBarExercise ? { barWeightAtLog: barWeight, barNameAtLog: barName } : {}) });
   };
   const platesDefault = platesDefaultFor(exercise);
@@ -9132,10 +9138,10 @@ const RepPickerModal = ({
     iconOwnsSurface: true,
     ariaLabel: formatGripLabel(initialGrip) ? `Grip: ${formatGripLabel(initialGrip)}. Tap to change.` : 'Set grip',
     onClick: () => setOpenSheet('grip')
-  }), lastRepSession && React.createElement(RepSessionStrip, { session: lastRepSession, selectedDate })), React.createElement("form", { className: "custom-reps-row", onSubmit: event => { event.preventDefault(); const value=Number(customReps); if(Number.isInteger(value)&&value>0)onSelectReps(value); } },
+  }), lastRepSession && React.createElement(RepSessionStrip, { session: lastRepSession, selectedDate })), React.createElement("form", { className: "custom-reps-row", onSubmit: event => { event.preventDefault(); const value=Number(customReps); if(Number.isInteger(value)&&value>0&&value<=200)onSelectReps(value); } },
     React.createElement("label", { className: "custom-reps-ring" }, React.createElement(IconClarityRing, { size: '100%' }), React.createElement("input", { type: "number", inputMode: "numeric", min: 1, step: 1, "data-tour": "log-row", "aria-label": "Custom reps", placeholder: "#", value: customReps, onChange: event => setCustomReps(event.target.value) })),
     React.createElement("span", { className: "custom-reps-label", "aria-hidden": true }, "reps"),
-    React.createElement("button", { type: "submit", className: "custom-reps-confirm", "aria-label": customReps ? `Log ${customReps} reps` : 'Log custom reps', disabled: !Number.isInteger(Number(customReps)) || Number(customReps) <= 0 }, React.createElement(IconCheck, { size: 28 }))
+    React.createElement("button", { type: "submit", className: "custom-reps-confirm", "aria-label": customReps ? `Log ${customReps} reps` : 'Log custom reps', disabled: !Number.isInteger(Number(customReps)) || Number(customReps) <= 0 || Number(customReps) > 200 }, React.createElement(IconCheck, { size: 28 }))
   ), /*#__PURE__*/React.createElement("div", {
     className: "rep-grid"
   }, reps.map(r => /*#__PURE__*/React.createElement("button", {
@@ -16569,6 +16575,9 @@ function App() {
       closeBodyweightEditor();
       return;
     }
+    const amount = parseFloat(bwEditValue.trim());
+    const maxBodyweight = unit === 'kg' ? 450 : 1000;
+    if (!Number.isFinite(amount) || amount <= 0 || amount > maxBodyweight) return;
     await safeDb(() => setStoredBodyweightForDate(bwEditorDate, bwEditValue.trim()), 'save bodyweight');
     if (bwEditorDate === currentDate) {
       setBodyweight(parseFloat(bwEditValue.trim()));
@@ -16580,7 +16589,7 @@ function App() {
       });
     }
     closeBodyweightEditor();
-  }, [bwEditValue, bwEditorDate, closeBodyweightEditor, currentDate]);
+  }, [bwEditValue, bwEditorDate, closeBodyweightEditor, currentDate, unit]);
   // Offer the demo only when the log has never held anything and the offer has
   // not been made before. Runs once per mount, after the database is open.
   const demoOfferCheckedRef = useRef(false);
