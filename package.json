@@ -3,8 +3,9 @@
   "private": true,
   "description": "Tim's Fitness tracker. The app itself has no runtime npm dependencies.",
   "scripts": {
-    "test": "playwright test",
-    "test:smoke": "playwright test"
+    "test": "playwright test tests/smoke/app.spec.js",
+    "test:smoke": "playwright test tests/smoke/app.spec.js",
+    "test:regression": "playwright test tests/smoke/regressions.spec.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1"
