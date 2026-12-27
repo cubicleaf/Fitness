@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { startOwnLog, createBodyweightActivity } = require('./helpers');
+const { startOwnLog, createBodyweightActivity, createWeightedActivity } = require('./helpers');
 
 test.describe('Fitness regressions', () => {
   test('current split is highlighted in the chooser', async ({ page }) => {
@@ -66,6 +66,17 @@ test.describe('Fitness regressions', () => {
     }));
     expect(info.rec?.split || null).toBeFalsy();
     expect(info.week?.split || null).toBeFalsy();
+  });
+
+  test('a leg curl activity shows the plate preset row', async ({ page }) => {
+    await startOwnLog(page);
+    await createWeightedActivity(page, 'Leg Curls');
+    await expect(page.locator('.pile-tiles')).toBeVisible();
+    await expect(page.locator('.pile-tile')).toHaveCount(6);
+    await expect(page.getByRole('button', { name: 'Set weight to 45 lbs, 1 × 45' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Set weight to 450 lbs, 10 × 45' })).toBeVisible();
+    await expect(page.locator('.pile-wt').first()).toContainText('45');
+    await expect(page.locator('.pile-ct').first()).toHaveText('1 × 45');
   });
 
   test('a non-backup CSV is rejected and Import does not stay stuck', async ({ page }) => {
