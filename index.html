@@ -5020,7 +5020,7 @@ const platesDefaultFor = exercise => {
   const name = String(exercise?.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   if (!name) return false;
   if (/\b(dumbbell|kettlebell|cable|band|bands|banded|goblet|pistol|sissy)\b/.test(name) || /\b(db|kb)\b/.test(name)) return false;
-  if (/\b(leg press|hack squat|smith|glute drive|belt squat|pendulum|plate loaded|sled)\b/.test(name)) return true;
+  if (/\b(leg press|hack squat|smith|glute drive|belt squat|pendulum|plate loaded|sled|leg curls|leg curl)\b/.test(name)) return true;
   if (/\b(barbell|bench|squat|deadlift|romanian|good morning|overhead press|military press|hip thrust|power clean|clean|snatch|pendlay|ez bar|trap bar)\b/.test(name)) return true;
   return false;
 };
