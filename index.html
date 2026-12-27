@@ -13949,7 +13949,7 @@ const DayDetailModal = ({
     className: "button-grid"
   }, splitOptions.map(opt => /*#__PURE__*/React.createElement("button", {
     key: opt,
-    className: `btn ${dayLabel === opt ? 'active' : ''}`,
+    className: `btn ${String(dayLabel || '').toLowerCase() === String(opt).toLowerCase() ? 'active' : ''}`,
     onClick: () => handleSplitSelect(opt)
   }, opt)), React.createElement("button", {
     type: "button",
@@ -13965,7 +13965,7 @@ const DayDetailModal = ({
     style: {
       marginTop: '8px'
     }
-  }, "Remove Split"), templateSplit && templateSplit !== dayLabel && /*#__PURE__*/React.createElement("button", {
+  }, "Remove Split"), templateSplit && String(templateSplit).toLowerCase() !== String(dayLabel || '').toLowerCase() && /*#__PURE__*/React.createElement("button", {
     className: "btn btn-secondary",
     onClick: () => {
       onSplitChange(templateSplit);
@@ -13973,7 +13973,7 @@ const DayDetailModal = ({
     style: {
       marginTop: '8px'
     }
-  }, "Restore to Weekly Template (", templateSplit, ")")))));
+  }, "Restore to Weekly Template (", String(templateSplit).charAt(0).toUpperCase() + String(templateSplit).slice(1), ")")))));
 };
 
 const BodyweightEntryModal = ({
