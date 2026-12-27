@@ -68,6 +68,75 @@ test.describe('Fitness regressions', () => {
     expect(info.week?.split || null).toBeFalsy();
   });
 
+  test('past weights lists only weights logged for that activity', async ({ page }) => {
+    await startOwnLog(page);
+    await page.evaluate(async () => {
+      const id = 'ex_past_weights';
+      await dbOps.exercises.add({
+        id,
+        name: 'Leg Curl',
+        category: 'legs',
+        categories: ['legs'],
+        type: 'reps',
+        weightMeaning: 'total',
+        weightDefault: 'weight',
+        lastUsed: getTodayString(),
+        createdAt: Date.now()
+      });
+      const today = getTodayString();
+      for (const [index, weight] of [140, 130, 120, 110, 100].entries()) {
+        await dbOps.sets.add({
+          id: 'set_past_' + index,
+          date: today,
+          exerciseId: id,
+          exerciseName: 'Leg Curl',
+          exerciseOrder: 1,
+          setOrder: index + 1,
+          weight,
+          weightType: 'lbs',
+          weightMeaning: 'total',
+          reps: 10,
+          duration: null,
+          createdAt: Date.now() + index
+        });
+      }
+      await dbOps.exercises.add({
+        id: 'ex_past_empty',
+        name: 'Fresh Press',
+        category: 'push',
+        categories: ['push'],
+        type: 'reps',
+        weightMeaning: 'total',
+        weightDefault: 'weight',
+        lastUsed: today,
+        createdAt: Date.now()
+      });
+    });
+    await page.reload();
+    await page.waitForTimeout(800);
+
+    const openWeightScreen = async name => {
+      await page.locator("[aria-label='Add New Activity']").click();
+      await page.waitForTimeout(500);
+      await page.locator('.category-tab', { hasText: /^All$/ }).click();
+      await page.waitForTimeout(300);
+      await page.locator('.exercise-picker-item', { hasText: name }).first().click();
+      await page.waitForTimeout(600);
+      await page.locator('.log-set-hero').click();
+      await page.locator('.weight-picker-modal').waitFor({ state: 'visible' });
+    };
+
+    await openWeightScreen('Leg Curl');
+    const past = page.locator('#weight-preset-options .pile-num');
+    await expect(past).toHaveText(['100', '110', '120', '130', '140']);
+    await page.reload();
+    await page.waitForTimeout(800);
+
+    await openWeightScreen('Fresh Press');
+    await expect(page.locator('#weight-preset-options .pile-past')).toHaveCount(0);
+    await expect(page.getByText('PAST WEIGHTS')).toBeVisible();
+  });
+
   test('a non-backup CSV is rejected and Import does not stay stuck', async ({ page }) => {
     await startOwnLog(page);
     await page.locator("[aria-label='Settings']").click();

@@ -1987,6 +1987,8 @@
         .pile-arow-top { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; }
         .pile-arow-bot { grid-template-columns: repeat(3, minmax(0, 1fr)) 1.7fr; margin-top: calc(var(--k) * 6px); align-items: center; }
         .pile-arow > .pile-k { justify-self: center; align-self: center; width: var(--step-size); height: var(--step-size); font-size: calc(var(--k) * 13px); }
+        .pile-arow > .pile-k-one { width: var(--step-size-one); height: var(--step-size-one); font-size: calc(var(--k) * 12px); }
+        .pile-arow > .pile-k-half { width: var(--step-size-half); height: var(--step-size-half); font-size: calc(var(--k) * 11px); }
         .pile-arow-top > .pile-k, .pile-arow-top > .pile-k > svg { color: var(--step-minus); }
         .pile-arow-bot > .pile-k, .pile-arow-bot > .pile-k > svg { color: var(--step-plus); }
         .pile-k, .pile-weight, .pile-go { position: relative; border: 0; border-radius: 0; background: transparent; padding: 0; font: inherit; }
@@ -1996,7 +1998,7 @@
         .pile-k > span, .pile-weight > span, .pile-weight > small, .pile-weight > input { position: relative; }
         .pile-k:active { transform: scale(0.95); }
         .pile-k:focus-visible, .pile-go:focus-visible { outline: none; filter: brightness(1.22); }
-        .pile-weight { grid-row: span 2; display: flex; align-items: center; justify-content: center; justify-self: center; align-self: start; gap: 4px; width: var(--oval-w); height: var(--oval-h); min-width: 0; color: var(--text-bright); font-weight: 800; font-size: calc(var(--k) * 26px); cursor: text; }
+        .pile-weight { grid-row: span 2; display: flex; align-items: center; justify-content: center; justify-self: center; align-self: start; gap: 4px; width: var(--oval-w); height: var(--oval-h); min-width: 0; color: var(--text-bright); font-weight: 800; font-size: calc(var(--k) * 21px); cursor: text; }
         .pile-weight > svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent-soft); opacity: .72; pointer-events: none; }
         .pile-weight:focus-within > svg { color: var(--text-bright); opacity: 1; }
         .pile-weight input {
@@ -2306,6 +2308,8 @@
         .weight-picker-modal {
             --k: 1;
             --step-size: calc(var(--k) * 46px);
+            --step-size-one: calc(var(--k) * 42px);
+            --step-size-half: calc(var(--k) * 38px);
             --check-size: calc(var(--k) * 56px);
             --oval-w: calc(var(--k) * 84px);
             --oval-h: calc(var(--k) * 46px);
@@ -8775,9 +8779,8 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
   useEffect(() => { updateSvgCornerPlates(); }, [ready, mode, showAllWeightPresets]);
   const matchingHistory = history.filter(set => isBarExercise ? !!barLoadForSet(set) : (set.weightMeaning || 'total') === mode);
   const lastMeasured = matchingHistory[0];
-  const common = isBarExercise ? unit === 'kg' ? [0, 2.5, 5, 7.5, 10, 15, 20, 25, 30, 40, 50] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90] : unit === 'kg' ? [2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100] : [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100, 120, 135, 150, 180, 200, 225];
-  const recent = [...new Set(matchingHistory.map(set => isBarExercise ? roundLoad(barLoadForSet(set).added / 2) : set.weight))].slice(0, 5);
-  const options = [...recent, ...common.filter(value => !recent.includes(value))];
+  const recent = [...new Set(matchingHistory.map(set => isBarExercise ? roundLoad(barLoadForSet(set).added / 2) : set.weight))];
+  const options = recent;
   const visibleOptions = showAllWeightPresets ? options : options.slice(0, 10);
   const selectMeasuredWeight = value => {
     if (!ready || isBarExercise && barWeight <= 0) return;
@@ -8805,7 +8808,11 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
     } else if (mode === 'per-side') setHandWeight(total);
     else setFixedWeight(total);
   };
-  const stepLabel = amount => amount < 0 ? `\u2212${Math.abs(amount)}` : `+${amount}`;
+  const stepLabel = amount => {
+    const abs = Math.abs(amount);
+    const text = abs === 0.5 ? '.5' : String(abs);
+    return amount < 0 ? `\u2212${text}` : `+${text}`;
+  };
   const displayedWeight = isBarExercise ? totalDraft ?? weight : stepperValue;
   const loadSheetContent = /*#__PURE__*/React.createElement(React.Fragment, null, bandsUsed.length > 0 && h(UsedBandsRow, { bands: bandsUsed, onPick: bandedColor => onSelectWeight({ weight: null, weightType: 'banded', bandedColor }) }), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -8981,7 +8988,7 @@ const WeightPickerModal = ({ exercise, onSelectWeight, selectedDate, previousWei
   const weightField = isBarExercise
     ? h('input', { id: 'set-total-input', type: 'number', inputMode: 'decimal', min: '0', step: '0.5', 'aria-label': `Total weight in ${unit}; plates per side follow`, value: displayedWeight === 0 ? '0' : displayedWeight, style: { width: `${Math.max(2, String(displayedWeight).length)}ch` }, onFocus: event => { setTotalDraft(String(weight)); event.target.select(); }, onChange: event => applyTypedTotal(event.target.value), onBlur: () => setTotalDraft(null), onKeyDown: event => { if (event.key === 'Enter') event.currentTarget.blur(); }, disabled: !ready || barWeight <= 0 })
     : h('input', { id: 'set-weight-input', type: 'number', inputMode: 'decimal', min: '0', step: '0.1', value: displayedWeight === 0 ? '0' : displayedWeight, style: { width: `${Math.max(2, String(displayedWeight).length)}ch` }, onFocus: event => event.target.select(), onChange: event => applyStepperValue(event.target.value), disabled: !ready });
-  const stepKey = amount => h('button', { key: amount, className: 'pile-k', type: 'button', 'aria-label': `${amount < 0 ? 'Subtract' : 'Add'} ${Math.abs(amount)} ${unit}`, onClick: () => nudgeDisplayed(amount) }, h(IconClarityRing, { size: '100%', stretch: true }), h('span', null, stepLabel(amount)));
+  const stepKey = amount => h('button', { key: amount, className: `pile-k${Math.abs(amount) === 1 ? ' pile-k-one' : Math.abs(amount) === 0.5 ? ' pile-k-half' : ''}`, type: 'button', 'aria-label': `${amount < 0 ? 'Subtract' : 'Add'} ${Math.abs(amount)} ${unit}`, onClick: () => nudgeDisplayed(amount) }, h(IconClarityRing, { size: '100%', stretch: true }), h('span', null, stepLabel(amount)));
   return h('div', { className: 'modal-overlay', onClick: () => onSelectWeight(null) },
     h('div', { className: 'modal weight-picker-modal', ref: modalRef, onClick: event => event.stopPropagation() },
       h('div', { className: 'modal-header', ...makeSwipeDownHandlers(() => onSelectWeight(null)) }, h('h2', null, exercise.name, ' — Set ', setNumber || 1), h('button', { className: 'close-btn', 'aria-label': 'Close', onClick: () => onSelectWeight(null) }, h(IconX, { size: 20 }))),
