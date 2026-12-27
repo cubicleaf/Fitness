@@ -9,11 +9,11 @@ npm test
 npm run test:regression
 ```
 
-`npm test` starts a local static server and runs the smoke suite in Chromium and WebKit at 390×844. The smoke workflow runs this command only, so pull requests stay green while known bugs are still open.
+`npm test` starts a local static server and runs the smoke suite in Chromium and WebKit at 390×844. The smoke workflow runs `npm test` and then `npm run test:regression`.
 
 The smoke tests cover the empty home screen, split assignment, the rotation card, logging a set, and calendar/settings/export.
 
-`npm run test:regression` runs the bug-hunt locks. They fail on current `main` until the matching fix PRs land:
+`npm run test:regression` runs the bug-hunt locks:
 
 - current split is highlighted in the chooser
 - double-tapping reps stores one set
